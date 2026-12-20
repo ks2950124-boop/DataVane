@@ -35,9 +35,11 @@ DataVane/
     │           ├── function/route.ts
     │           └── concurrency/route.ts
     │
-    ├── context/                    # Global React Context Providers
-    │   ├── ThemeContext.tsx        # Syncs datavane / light / dark theme across all components
-    │   └── ConnectionContext.tsx   # Syncs connectionUri (sessionStorage) & Safe/Normal mode
+    ├── context/                    # Global React Contexts & Providers (Fast-Refresh separated)
+    │   ├── ThemeContext.ts         # Pure context definition (no JSX)
+    │   ├── ThemeProvider.tsx       # Component-only export for clean Next.js Fast Refresh
+    │   ├── ConnectionContext.ts
+    │   └── ConnectionProvider.tsx
     │
     ├── components/                 # Frontend UI Components (100% Tailwind CSS, 0 native <select>)
     │   ├── ui/                     # Button, Input, Textarea, Dropdown, Badge, DataTable
@@ -45,12 +47,11 @@ DataVane/
     │   ├── onboarding/             # Simulated interactive guide & unconnected Empty State card
     │   └── features/               # Panels for rls-tester, function-tester, data-generator, concurrency-tester
     │
-    ├── hooks/                      # Frontend Custom React Hooks
-    │   ├── useSchema.ts            # SWR schema cache + manual Refresh Schema (mutate)
-    │   ├── usePresets.ts           # localStorage preset CRUD + Step 5 SWR cloud sync
-    │   ├── useToolTabs.ts          # Multi-tab drafts per tool (like Supabase SQL Editor tabs)
-    │   ├── useTestRunner.ts        # Uncached POST runner with 10s AbortController & isRunning lock
-    │   └── useViewport.ts          # matchMedia breakpoint & canHover hook
+    ├── hooks/                      # Categorized Custom React Hooks
+    │   ├── storage/                # Browser external store hooks (useLocalStorage, useSessionStorage)
+    │   ├── context/                # Context consumer hooks (useTheme, useConnection)
+    │   ├── ui/                     # Viewport & tab state hooks (useViewport, useToolTabs)
+    │   └── data/                   # API & SWR hooks (useSchema, usePresets, useTestRunner)
     │
     ├── server/                     # Backend-Only Logic (NEVER imported by components/, context/, or hooks/)
     │   ├── db/                     # client.ts, transaction.ts (ROLLBACK/COMMIT), sql-guard.ts (Block DROP/TRUNCATE)
@@ -66,13 +67,13 @@ DataVane/
 
 ## 2. Folder Boundaries & Import Rules
 
-| Folder | Runs Where? | Allowed to Import From | Purpose |
-| :--- | :--- | :--- | :--- |
-| `src/components/` | Browser | `context/`, `hooks/`, `utils/`, `types/`, `lib/` | Pure Tailwind UI. **Never** import `src/server/`. |
-| `src/context/` & `hooks/` | Browser | `utils/`, `types/`, `lib/` | Global Context, `SWR` schema cache, and `fetch("/api/...")`. |
-| `src/app/api/` | Node.js Server | `server/`, `utils/`, `types/`, `lib/` | Thin HTTP handlers calling `src/server/` (`runtime = "nodejs"`). |
-| `src/server/` | Node.js Server | `utils/`, `types/` (`+ pg`, `crypto`) | Postgres engine, `ROLLBACK` runner, and `DROP`/`TRUNCATE` guard. |
-| `src/utils/` & `types/` | Anywhere | `types/` | Pure helper formatters/validators and shared TypeScript interfaces. |
+| Folder                    | Runs Where?    | Allowed to Import From                           | Purpose                                                             |
+| :------------------------ | :------------- | :----------------------------------------------- | :------------------------------------------------------------------ |
+| `src/components/`         | Browser        | `context/`, `hooks/`, `utils/`, `types/`, `lib/` | Pure Tailwind UI. **Never** import `src/server/`.                   |
+| `src/context/` & `hooks/` | Browser        | `utils/`, `types/`, `lib/`                       | Global Context, `SWR` schema cache, and `fetch("/api/...")`.        |
+| `src/app/api/`            | Node.js Server | `server/`, `utils/`, `types/`, `lib/`            | Thin HTTP handlers calling `src/server/` (`runtime = "nodejs"`).    |
+| `src/server/`             | Node.js Server | `utils/`, `types/` (`+ pg`, `crypto`)            | Postgres engine, `ROLLBACK` runner, and `DROP`/`TRUNCATE` guard.    |
+| `src/utils/` & `types/`   | Anywhere       | `types/`                                         | Pure helper formatters/validators and shared TypeScript interfaces. |
 
 ---
 
@@ -98,10 +99,10 @@ graph LR
 
 All endpoints use **`POST`** so Connection Strings travel inside the HTTPS body and never appear in URLs:
 
-| Endpoint | Input Summary | Output Summary |
-| :--- | :--- | :--- |
-| `/api/schema` | `{ connectionUri }` | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions. |
-| `/api/test/rls` | `{ connectionUri, mode, role, userId?, customJwt?, table, action, payload?, filter?, expected }` | `{ passed, rowCount, rows, error?, durationMs }`. |
-| `/api/test/function` | `{ connectionUri, mode, functionName, args, expectedValue?, expectError? }` | `{ passed, actualOutput, error?, rolledBack, durationMs }`. |
-| `/api/generate` | `{ connectionUri, action: "preview" \| "insert" \| "undo", tablesConfig, insertedIds? }` | 5-row preview, batch-inserted IDs (for 1-Click Undo), or `.sql` export. |
-| `/api/test/concurrency` | `{ connectionUri, mode, sqlOrFunction, workerCount (2..50), checkQuery? }` | `{ totalWorkers, succeeded, failed, errors[], minMs, maxMs, avgMs, checkQueryResult? }`. |
+| Endpoint                | Input Summary                                                                                    | Output Summary                                                                           |
+| :---------------------- | :----------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `/api/schema`           | `{ connectionUri }`                                                                              | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions.  |
+| `/api/test/rls`         | `{ connectionUri, mode, role, userId?, customJwt?, table, action, payload?, filter?, expected }` | `{ passed, rowCount, rows, error?, durationMs }`.                                        |
+| `/api/test/function`    | `{ connectionUri, mode, functionName, args, expectedValue?, expectError? }`                      | `{ passed, actualOutput, error?, rolledBack, durationMs }`.                              |
+| `/api/generate`         | `{ connectionUri, action: "preview" \| "insert" \| "undo", tablesConfig, insertedIds? }`         | 5-row preview, batch-inserted IDs (for 1-Click Undo), or `.sql` export.                  |
+| `/api/test/concurrency` | `{ connectionUri, mode, sqlOrFunction, workerCount (2..50), checkQuery? }`                       | `{ totalWorkers, succeeded, failed, errors[], minMs, maxMs, avgMs, checkQueryResult? }`. |

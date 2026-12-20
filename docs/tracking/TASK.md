@@ -33,8 +33,8 @@
 - [x] Initialize Next.js (`--src-dir`, App Router, TypeScript, pure Tailwind CSS) + `.gitignore` (`.vs/`, `.env*`) + `.env.example` per [AUTH_DB_AND_ENV.md](../architecture/AUTH_DB_AND_ENV.md)
 - [x] Scaffold `src/` folders (`context/`, `components/`, `hooks/`, `server/`, `lib/`, `utils/`, `types/`) per [SYSTEM_DESIGN.md](../architecture/SYSTEM_DESIGN.md) & copy official SVGs to `public/` and `src/app/icon.svg`
 - [x] Install core packages (`pg`, `@types/pg`, `swr`, `@faker-js/faker`, `lucide-react`) per [TECH_STACK.md](../architecture/TECH_STACK.md)
-- [ ] Build `ThemeContext`, `ConnectionContext` ([BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md); `src/lib/themes.ts` done), and base UI primitives ([BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md))
-- [ ] Build global `<AppShell>` in `layout.tsx` & `loading.tsx` skeletons per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md)
+- [-] Build `ConnectionContext` ([BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md); `src/lib/themes.ts` & `ThemeContext.tsx` done) and base UI primitives ([BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md))
+- [ ] Build global `<AppShell>` in `layout.tsx`, `/settings` page, & `loading.tsx` skeletons per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md)
 - [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
 - [ ] Build frontend utilities (`validate-uri.ts`, `json-formatter.ts`, `date-formatter.ts`) per [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md)
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)

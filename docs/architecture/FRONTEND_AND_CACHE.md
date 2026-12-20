@@ -11,8 +11,9 @@ This document defines DataVane's client-side global state (`React Context`), `SW
 
 Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`, and `/(auth)/*` without re-initializing on page switches:
 
-1. **`ThemeContext.tsx` (`useTheme`):**
-   - Holds active `AppearanceMode` (`"datavane" | "light" | "dark"`), synced with `localStorage`, and returns the matching `ThemeStyle` from `src/lib/themes.ts`.
+1. **`ThemeContext.ts` + `ThemeProvider.tsx` (`hooks/context/useTheme.ts`):**
+   - Provider `.tsx` exports **only** the `ThemeProvider` component (keeping `createContext` in `.ts` and `useTheme` in `src/hooks/context/`) so Next.js Fast Refresh never triggers a full page reload.
+   - Powered by `hooks/storage/useLocalStorage.ts` (`useSyncExternalStore`) to sync `AppearanceMode` (`"datavane" | "light" | "dark"`) safely across SSR and browser tabs.
 2. **`ConnectionContext.tsx` (`useConnection`):**
    - Holds `connectionUri` (synced with `sessionStorage` for Guests so closing the tab clears DB passwords), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
 
@@ -39,6 +40,7 @@ Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`
   - `/workspace/functions` — SQL Function Tester
   - `/workspace/generator` — Smart Test Data Generator
   - `/workspace/concurrency` — Concurrency Tester
+  - `/settings` — Spacious Appearance selector (`DataVane` / `Light` / `Dark`) & cache/preset management
   - `/login` & `/register` — Step 5 User Auth
 - **Active Nav Bar Status (`usePathname`):**
   - Sidebar and Mobile Hamburger items compare `usePathname()` against each item's `href` to highlight the current route (brand gradient left accent bar + active badge + bold text) so users always know which page they are on.

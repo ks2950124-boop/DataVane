@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./public/datavane-logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./public/datavane-logo-full.svg" />
+    <img alt="DataVane Logo" src="./public/datavane-logo-full.svg" width="280" />
+  </picture>
 
-## Getting Started
+  <p>
+    <strong>Lightweight PostgreSQL &amp; Supabase Testing Workspace</strong>
+  </p>
+  <p style="text-align: justify;">
+    Verify RLS policies, unit-test SQL functions, generate FK-aware fake data, and catch concurrency race conditions — with safe auto-rollback by default.
+  </p>
+</div>
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Why DataVane?
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Building full-stack apps with **Supabase** and **PostgreSQL** is fast, but testing database-layer logic often means logging in and out of frontend accounts, inserting relational rows by hand, or missing hidden race conditions.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**DataVane** provides a zero-setup cloud workspace built to test four core areas safely:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **RLS Policy Tester** — Simulate database roles (`anon`, `authenticated`, `service_role`, custom roles) and specific users (`auth.uid()`) to catch permission leaks and silent `0 rows` blocks.
+- **SQL Function Tester** — Auto-detect `public` function parameters and verify return values or expected errors.
+- **Smart Test Data Generator** — Automatically sort parent-child Foreign Key dependencies, preview rows, and batch-insert realistic test data with 1-click undo cleanup.
+- **Concurrency Tester** — Fire 2–50 simultaneous requests to expose race conditions (such as negative inventory or duplicate redemptions) before real users hit them.
 
-## Learn More
+### Safe by Default
 
-To learn more about Next.js, take a look at the following resources:
+Every test runs in **`Safe Mode` (`BEGIN ... ROLLBACK`)** by default so `INSERT`, `UPDATE`, and `DELETE` logic can be verified without polluting or corrupting real data—while destructive statements (`DROP`, `TRUNCATE`) are strictly blocked.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Documentation
 
-## Deploy on Vercel
+Detailed product requirements, system architecture, and custom UI specifications live in **[`docs/README.md`](./docs/README.md)**.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Status
+
+Currently in active **MVP (`v1.0.0`)** development. Follow progress in **[`docs/tracking/TASK.md`](./docs/tracking/TASK.md)**.
+
+---
+
+## License
+
+Licensed under the **[Apache License 2.0](./LICENSE)** (`Copyright 2026 ks2950124-boop`). See **[`NOTICE`](./NOTICE)** for trademark and brand attribution terms.

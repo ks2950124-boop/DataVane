@@ -30,14 +30,11 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
 |                      |                                                       |
 | TOOLS                | Active Feature Workspace                              |
 | > RLS Tester         | (Input Config / Live Test Result)                     |
-| SQL Function         |                                                       |
-| Data Generator       |                                                       |
-| Concurrency          |                                                       |
-|                      |                                                       |
-| SAVED PRESETS        |                                                       |
-| • Admin Delete...    |                                                       |
+|   SQL Function       |                                                       |
+|   Data Generator     |                                                       |
+|   Concurrency        |                                                       |
 | -------------------- |                                                       |
-| Theme: [DataVane▾]   |                                                       |
+| [⚙ Settings]         |                                                       |
 | [Guest · 15 left]    |                                                       |
 +--------------------+---------------------------------------------------------+
 ```
@@ -45,9 +42,8 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
 - **Expanded State (`w-64` / `256px`):**
   1. **Brand Header:** Full `DataVane` logo + collapse `<button>` (`PanelLeftClose` icon).
   2. **Database Target `Dropdown`:** Shows **`Supabase`** (active default) and locked future options (`🔒 Neon`, `🔒 PostgreSQL`, `🔒 MySQL` with `"Soon"` badge).
-  3. **Core Tools List & Active Route Highlight (`usePathname`):** Direct `<Link>` / `<button>` items for `/` (Overview), `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency`. Compares `usePathname()` against each item's path to show an active brand-gradient left bar, highlighted background, and bold text so users always know where they are.
-  4. **Saved Presets Section:** Quick-load list of saved test inputs for the active tool (`localStorage` / Step 5 cloud sync).
-  5. **Bottom Utilities:** Appearance Theme `Dropdown` (`DataVane` / `Light` / `Dark`) + Account / Guest Quota status.
+  3. **Core Tools List & Active Route Highlight (`usePathname`):** Direct `<Link>` items for `/` (Overview), `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency`. Compares `usePathname()` against each item's path to show an active brand-gradient left bar, highlighted background, and bold text so users always know where they are.
+  4. **Bottom Utilities (`/settings` & Quota):** Instead of cramming theme dropdowns into a narrow sidebar footer, a clean **`Settings` (`/settings`)** link item sits at the bottom (working identically in both `256px` expanded and `68px` icon-only states) alongside the Account / Guest Quota status pill.
 - **Collapsed State (`w-[68px]`):**
   - **Mandatory Overflow & Touch Lock:** Must include `overflow-hidden` (`overflow-x-hidden whitespace-nowrap select-none`) on the sidebar container and inner items so hidden labels or icons can **never** overflow horizontally or be accidentally dragged/shifted by touch input.
   - Displays compact [`datavane-icon.svg`](./assets/datavane-icon.svg), expand `<button>`, centered `18px` tool icons, and clean hover tooltip labels (only when `canHover` is `true`), maximizing horizontal room for wide SQL tables.
@@ -72,7 +68,7 @@ On screens narrower than `1024px` (tablets, mobile phones, and half-screen deskt
      - Database Target selector & Connection setup
      - `Safe Mode` / `Normal Mode` toggle
      - The 4 Core Testing Tools
-     - Appearance Theme switcher & Account / Login entry
+     - `Settings` (`/settings`) & Account / Login entry
    - Locks background page scroll while open and closes automatically on item click, `Escape`, or when viewport widens to `>= 1024px`.
 
 ---
@@ -96,3 +92,11 @@ On screens narrower than `1024px` (tablets, mobile phones, and half-screen deskt
    - Uses browser-native `window.matchMedia("(min-width: 1024px)")` and `"(min-width: 768px)"` event listeners instead of noisy `resize` polling—firing **only** at the exact moment a breakpoint is crossed.
    - Auto-closes the mobile hamburger menu when crossing `>= 1024px`.
    - Checks `window.matchMedia("(hover: hover) and (pointer: fine)")` **only** as a `canHover` flag for hover tooltips (e.g., collapsed sidebar icon tooltips)—**never** overriding screen-width layout on touchscreen laptops.
+
+---
+
+## 5. Dedicated Settings Page (`/settings`)
+
+Keeping appearance and workspace controls on a spacious `/settings` page avoids cramping the sidebar and scales cleanly for future preferences:
+- **Appearance Theme Cards:** Visual preview cards to switch between `DataVane Mode` (default), `Light Mode`, and `Dark Mode` (persisted in `localStorage` via `ThemeContext`).
+- **Workspace Safety & Cache Controls:** Default execution mode preference and 1-click buttons to clear cached `SWR` schemas or local browser presets (plus Step 5 profile/connection management).

@@ -1,9 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
-import { getExecutionModeStyle, getThemeStyle } from "@/lib/themes";
+import { useTheme } from "@/hooks/context/useTheme";
+import { getExecutionModeStyle } from "@/lib/themes";
 
 export default function HomePage() {
-  const theme = getThemeStyle("datavane");
+  const { appearance, theme, setAppearance } = useTheme(); // leverage useTheme to get the provider value
   const safeStyle = getExecutionModeStyle("safe");
 
   return (
@@ -11,7 +14,7 @@ export default function HomePage() {
       className={`flex-1 min-w-0 overflow-x-hidden bg-gradient-to-b ${theme.ambientGradient} ${theme.textPrimary} flex items-center justify-center p-6`}
     >
       <div
-        className={`max-w-xl w-full rounded-xl border p-8 ${theme.cardBg} ${theme.borderColor} space-y-5`}
+        className={`max-w-xl w-full rounded-xl border p-8 ${theme.cardBg} ${theme.borderColor} space-y-5 transition-colors duration-200`}
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -40,9 +43,25 @@ export default function HomePage() {
         </div>
 
         <p className={`text-sm leading-relaxed ${theme.textMuted}`}>
-          Next.js + TypeScript + 100% Tailwind CSS environment initialized and
-          ready for Step 1 development.
+          ThemeContext active (`{appearance}`). Test live `localStorage` theme
+          switching:
         </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {(["datavane", "light", "dark"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setAppearance(mode)}
+              className={`rounded-lg px-3.5 py-2 text-xs font-mono font-medium transition cursor-pointer outline-none ${appearance === mode
+                  ? theme.buttonPrimary
+                  : `${theme.inputBg} ${theme.textPrimary} border ${theme.borderColor} ${theme.hoverBg}`
+                }`}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
     </main>
   );
