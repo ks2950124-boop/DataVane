@@ -1,0 +1,82 @@
+# DataVane — Project Task Tracker
+
+- **Created Date:** 2026-12-19
+- **Last Edit Date:** 2026-12-20
+
+**Status Legend:** `[x]` Done | `[-]` In Progress | `[ ]` To Do
+
+> **Current Focus:** Step 1 — Environment initialized & verified! Next up: `ThemeContext`, `ConnectionContext`, base UI primitives (`Button`, `Input`, `Textarea`, `Dropdown`), and global `<AppShell>`.
+
+---
+
+## Phase 0: Planning & Documentation (Completed)
+
+- [x] Define MVP scope, safety modes (`Safe` / `Normal`), and 4 core tools in [PRD.md](../product/PRD.md)
+- [x] Decide tech stack (including `SWR`) in [TECH_STACK.md](../architecture/TECH_STACK.md)
+- [x] Organize modular `docs/` folders and centralize `Project Version` in [docs/README.md](../README.md)
+- [x] Create root workspace memory rules in [GEMINI.md](../../GEMINI.md)
+- [x] Draft modular architecture specs:
+  - [x] [SYSTEM_DESIGN.md](../architecture/SYSTEM_DESIGN.md) (`src/` codebase tree, boundaries & 5 APIs)
+  - [x] [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md) (React Context, `SWR` cache, multi-tab sessions, `useMemo`/`useCallback` & `utils/`)
+  - [x] [AUTH_DB_AND_ENV.md](../architecture/AUTH_DB_AND_ENV.md) (Step 5 3-table schema, Guest quotas, `.env.example` & `.gitignore`)
+- [x] Complete 5 modular custom UI specs in `docs/design/`:
+  - [x] [BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md) (Official SVG logos, `src/lib/themes.ts`, typography & icons)
+  - [x] [BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md) (`<button>`, `<input>`, `<textarea>`, custom `Dropdown` with `0 <select>`)
+  - [x] [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md) (Global `layout.tsx` Sidebar, Hamburger Menu, `usePathname` active status)
+  - [x] [FEATURE_VIEWS.md](../design/FEATURE_VIEWS.md) (4 tool panels, Multi-Tab Session Strip & Quick Presets Bar)
+  - [x] [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md) (`/` Intro simulated tutorial animation, Empty State & `loading.tsx`)
+
+---
+
+## Step 1: Project Setup, Global Shell, Caching & `/api/schema` (Foundation)
+
+- [x] Initialize Next.js (`--src-dir`, App Router, TypeScript, pure Tailwind CSS) + `.gitignore` (`.vs/`, `.env*`) + `.env.example` per [AUTH_DB_AND_ENV.md](../architecture/AUTH_DB_AND_ENV.md)
+- [x] Scaffold `src/` folders (`context/`, `components/`, `hooks/`, `server/`, `lib/`, `utils/`, `types/`) per [SYSTEM_DESIGN.md](../architecture/SYSTEM_DESIGN.md) & copy official SVGs to `public/` and `src/app/icon.svg`
+- [x] Install core packages (`pg`, `@types/pg`, `swr`, `@faker-js/faker`, `lucide-react`) per [TECH_STACK.md](../architecture/TECH_STACK.md)
+- [ ] Build `ThemeContext`, `ConnectionContext` ([BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md); `src/lib/themes.ts` done), and base UI primitives ([BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md))
+- [ ] Build global `<AppShell>` in `layout.tsx` & `loading.tsx` skeletons per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md)
+- [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
+- [ ] Build frontend utilities (`validate-uri.ts`, `json-formatter.ts`, `date-formatter.ts`) per [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md)
+- [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
+- [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false` & manual `Refresh Schema` button)
+
+---
+
+## Step 2: RLS Tester & SQL Function Tester (`/workspace/rls` & `/workspace/functions`)
+
+- [ ] Build `POST /api/test/rls` (`SET LOCAL ROLE` + `request.jwt.claims` for `auth.uid()` & optional custom JWT JSON)
+- [ ] Build RLS Tester panel with Multi-Tab Session Strip (`useToolTabs.ts`) per [FEATURE_VIEWS.md](../design/FEATURE_VIEWS.md)
+- [ ] Build `POST /api/test/function` (parameterized SQL function execution in `Safe` or `Normal` mode)
+- [ ] Build SQL Function Tester panel (auto-generated typed inputs, expected output/error check, multi-tab support)
+- [ ] Build `usePresets.ts` + `Quick Presets Bar` (`Saved Presets Dropdown`, `Save Preset`, `Re-run` via `localStorage`)
+
+---
+
+## Step 3: Smart Test Data Generator (`/workspace/generator`)
+
+- [ ] Build `fk-sorter.ts` & `faker-mapper.ts` (parent-first order + borrow existing parent IDs for 20+ table schemas)
+- [ ] Build `POST /api/generate` (`preview` 5 rows, atomic batch multi-row `insert`, `.sql` export, and **1-Click Undo Batch**)
+- [ ] Build Smart Test Data Generator panel & `DataTable` preview per [FEATURE_VIEWS.md](../design/FEATURE_VIEWS.md)
+
+---
+
+## Step 4: Concurrency Tester (`/workspace/concurrency`)
+
+- [ ] Build `POST /api/test/concurrency` (2–50 parallel `pg` connections released simultaneously + optional post-run check query)
+- [ ] Build Concurrency Tester panel (multi-tab sessions, worker presets, `10s/30s` timeout protection, summary metric cards)
+
+---
+
+## Step 5: Login / Register, Quotas, Encrypted Sync & Vercel Deployment
+
+- [ ] Set up DataVane's own Supabase project (`profiles` with `role`/`tier`, `saved_connections`, `test_presets`) per [AUTH_DB_AND_ENV.md](../architecture/AUTH_DB_AND_ENV.md)
+- [ ] Build AES-256-GCM encryption (`encryption.ts`) & Guest quota (`guest-quota.ts` `HttpOnly` signed cookie: 15 runs/24h & max 10 workers)
+- [ ] Build `/login` & `/register` pages and `SWR` cloud sync for saved connections & test presets
+- [ ] Deploy MVP to Vercel and verify end-to-end
+
+---
+
+## Post-MVP Backlog (`v1.1+` — Do Not Build in MVP)
+
+- [ ] `CHANGELOG.md` tracking & detailed `plus` / `pro` / `vip` tier quota management
+- [ ] Exportable JSON test suites & latency distribution chart (with debounced sidebar-safe resize)
