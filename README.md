@@ -44,6 +44,13 @@ Currently in active **MVP (`v1.0.0`)** development. Follow progress in **[`docs/
 
 ---
 
+## Contributors
+
+- **[@ks2950124-boop](https://github.com/ks2950124-boop)** — Creator, Product Design & Lead Developer
+- **Gemini (Google DeepMind)** — Architecture, Documentation & Pair-Programming AI Contributor
+
+---
+
 ## License
 
 Licensed under the **[Apache License 2.0](./LICENSE)** (`Copyright 2026 ks2950124-boop`). See **[`NOTICE`](./NOTICE)** for trademark and brand attribution terms.

@@ -1,0 +1,34 @@
+# DataVane — Mistakes Log
+
+- **Created Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-22
+
+A record of real mistakes made during development (by humans or AI), why they happened, and the rule that prevents them. **Read this before writing code.**
+
+**How to add an entry:** Use the next ID (`M-00X`), keep it short, and always end with a clear **Rule**.
+
+---
+
+## M-001 — DB Connection URI stored in `sessionStorage` (Security)
+
+- **Date:** 2026-12-22
+- **Severity:** High
+- **Area:** `src/context/ConnectionProvider.tsx`, `FRONTEND_AND_CACHE.md`, `PRD.md`
+
+**What happened:**
+The first `ConnectionContext` saved `connectionUri` to `sessionStorage`, because the docs said so.
+
+**Why it is dangerous:**
+A connection URI looks like `postgresql://postgres:PASSWORD@host:5432/postgres`. It holds a **plain-text, often full-privilege password**.
+- Any JavaScript on the page (XSS, a compromised npm package, a browser extension) can read `sessionStorage`.
+- Browsers write `sessionStorage` to disk for "restore tabs", so the password can stay on the hard drive.
+- It survives refreshes and is copied when a tab is duplicated.
+
+**Root cause:**
+The spec was followed without asking "what data is this, and who can read it?". The docs themselves contained the unsafe design.
+
+**Fix:**
+`connectionUri` now lives in React memory only (`useState`). Users re-enter it after a refresh. `useSessionStorage.ts` was deleted. Docs were updated.
+
+**Rule:**
+> Never store secrets (connection URIs, passwords, JWTs, API keys) in `localStorage`, `sessionStorage`, IndexedDB, or JS-readable cookies. Keep them in memory, or encrypt them server-side (Step 5 `encryption.ts`). When a spec says to store sensitive data in the browser, stop and flag it before coding.

@@ -1,7 +1,7 @@
 # DataVane — System Design & Codebase Architecture
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-22
 
 This document defines DataVane's `src/` directory layout, strict frontend/backend import boundaries, server execution safety flow, and the 5 backend API contracts. *(See [FRONTEND_AND_CACHE.md](./FRONTEND_AND_CACHE.md) for Context/SWR/Utilities and [AUTH_DB_AND_ENV.md](./AUTH_DB_AND_ENV.md) for Step 5 DB & `.env.example`.)*
 
@@ -14,7 +14,8 @@ DataVane/
 ├── docs/                           # Modular project documentation
 ├── public/                         # Static SVG logos & icons
 ├── .env.example                    # Environment variable template (see AUTH_DB_AND_ENV.md)
-├── GEMINI.md                       # AI workspace memory & project rules
+├── GEMINI.md                       # Workspace memory & rules for Gemini / Antigravity
+├── CLAUDE.md                       # Workspace memory & rules for Claude sessions
 └── src/
     ├── app/                        # Next.js App Router (Pages + Node.js API Routes)
     │   ├── layout.tsx              # Mounts ThemeProvider, ConnectionProvider & <AppShell>
@@ -48,7 +49,7 @@ DataVane/
     │   └── features/               # Panels for rls-tester, function-tester, data-generator, concurrency-tester
     │
     ├── hooks/                      # Categorized Custom React Hooks
-    │   ├── storage/                # Browser external store hooks (useLocalStorage, useSessionStorage)
+    │   ├── storage/                # Browser external store hooks (useLocalStorage; never for secrets)
     │   ├── context/                # Context consumer hooks (useTheme, useConnection)
     │   ├── ui/                     # Viewport & tab state hooks (useViewport, useToolTabs)
     │   └── data/                   # API & SWR hooks (useSchema, usePresets, useTestRunner)

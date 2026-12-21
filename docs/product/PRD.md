@@ -1,7 +1,7 @@
 # DataVane — Product Requirements Document (PRD)
 
 - **Created Date:** 2026-12-18
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-22
 - **App Type:** Cloud-Hosted Web Application (Open in browser, no local `npm` startup needed)
 - **Target Database (v1):** PostgreSQL & Supabase
 
@@ -119,7 +119,7 @@ Test if a query or SQL function breaks when many users trigger it at the exact s
 | :------------------------------- | :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
 | **Test Usage Quota**             | **15 test runs per 24 hours** *(tracked via `HttpOnly` signed cookie — zero DB rows needed)* | **Higher daily quota by `tier`** (`free` default; `plus` / `pro` / `vip` in `v1.1+`; `admin` has no limit) |
 | **Concurrency Worker Limit**     | Up to **10 simultaneous requests**                                                           | Full **50 simultaneous requests**                                                                          |
-| **Connection Strings**           | Stored in browser `sessionStorage` only *(auto-clears when tab closes)*                      | Optional AES-256 encrypted save in `saved_connections`                                                     |
+| **Connection Strings**           | In-memory React state only *(never persisted; re-enter after refresh)*                      | Optional AES-256 encrypted save in `saved_connections`                                                     |
 | **Saved Test Inputs (Presets)**  | Saved in browser `localStorage` for quick 1-click Re-run                                     | Cloud-synced in `test_presets` (linked to saved connections)                                               |
 | **Past Test Run Logs / History** | **Not stored** *(live on-screen results only)*                                               | **Not stored** *(live on-screen results only)*                                                             |
 

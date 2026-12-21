@@ -1,7 +1,7 @@
 # DataVane — Frontend State, SWR Caching & Utilities
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-22
 
 This document defines DataVane's client-side global state (`React Context`), `SWR` caching rules, App Router navigation (`useRouter` / `usePathname`), and frontend utility guards.
 
@@ -15,14 +15,14 @@ Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`
    - Provider `.tsx` exports **only** the `ThemeProvider` component (keeping `createContext` in `.ts` and `useTheme` in `src/hooks/context/`) so Next.js Fast Refresh never triggers a full page reload.
    - Powered by `hooks/storage/useLocalStorage.ts` (`useSyncExternalStore`) to sync `AppearanceMode` (`"datavane" | "light" | "dark"`) safely across SSR and browser tabs.
 2. **`ConnectionContext.tsx` (`useConnection`):**
-   - Holds `connectionUri` (synced with `sessionStorage` for Guests so closing the tab clears DB passwords), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
+   - Holds `connectionUri` in **React memory only** (`useState`) — it contains a plain-text DB password, so it is **never** written to `localStorage`, `sessionStorage`, IndexedDB, or readable cookies (users re-enter it after a page refresh; see [MISTAKES_LOG.md](../tracking/MISTAKES_LOG.md) M-001), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
 
 ---
 
 ## 2. Caching Strategy (`SWR` vs `no-store`)
 
 1. **Cache Schema Metadata with `SWR` (`useSchema.ts`):**
-   - Uses `swr` keyed by a hash of `connectionUri` (backed by `sessionStorage` fallback) with:
+   - Uses `swr` keyed by a hash of `connectionUri` (in-memory cache only; never persisted) with:
      - `revalidateOnFocus: false` and `revalidateOnReconnect: false` (prevents spamming the user's Supabase DB every time they alt-tab back from VS Code!).
    - Switching between `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency` reads from the `SWR` cache in **`0ms`** with zero extra network calls.
    - Clicking **`Refresh Schema`** calls `mutate()` to fetch fresh tables, roles, and functions on demand.

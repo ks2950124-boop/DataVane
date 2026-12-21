@@ -2,7 +2,7 @@
 
 - **Project Version:** v1.0.0 *(Single Source of Truth — individual docs do not duplicate version numbers)*
 - **Created Date:** 2026-12-18
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-22
 
 Welcome to the **DataVane** documentation folder. Documents are split into concise, single-responsibility files (~60–100 lines each) so both developers and AI sessions can read only what is needed.
 
@@ -14,7 +14,8 @@ Welcome to the **DataVane** documentation folder. Documents are split into conci
 docs/
 ├── README.md                           # Master documentation index & project version
 ├── tracking/                           # Progress checklists & future version logs
-│   └── TASK.md                         # What is finished, in progress, and next to do
+│   ├── TASK.md                         # What is finished, in progress, and next to do
+│   └── MISTAKES_LOG.md                 # Past mistakes, root causes & rules to never repeat them
 ├── product/                            # What we build & why (scope & features)
 │   └── PRD.md                          # Product Requirements Document
 ├── architecture/                       # How the system works (stack, state, APIs, DB, env)
@@ -43,6 +44,7 @@ docs/
 | Folder              | Document                                                      | Status     | Summary                                                                                                        |
 | :------------------ | :------------------------------------------------------------ | :--------- | :------------------------------------------------------------------------------------------------------------- |
 | **`tracking/`**     | [TASK.md](./tracking/TASK.md)                                 | **Active** | Master checklist of completed work, current focus, and MVP Steps 1–5.                                          |
+| **`tracking/`**     | [MISTAKES_LOG.md](./tracking/MISTAKES_LOG.md)                 | **Active** | Security & design mistakes, root causes, fixes, and "never again" rules. Read before coding.                   |
 | **`product/`**      | [PRD.md](./product/PRD.md)                                    | **Ready**  | MVP problem statement, 4 core testing tools, `Safe`/`Normal` modes, and build order.                           |
 | **`architecture/`** | [TECH_STACK.md](./architecture/TECH_STACK.md)                 | **Ready**  | Next.js, Node.js API routes, `SWR`, pure Tailwind CSS, `pg`, `@faker-js/faker`, Supabase, Vercel.              |
 | **`architecture/`** | [SYSTEM_DESIGN.md](./architecture/SYSTEM_DESIGN.md)           | **Active** | `src/` modular codebase tree, client/server boundaries, and 5 `POST /api/*` contracts.                         |
