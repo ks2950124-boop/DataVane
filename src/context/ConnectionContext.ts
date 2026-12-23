@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext } from "react";
-
-export type ExecutionMode = "safe" | "normal";
+import { type ExecutionMode } from "@/lib/themes";
 
 export type ConnectionStatus =
   | "disconnected"

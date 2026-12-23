@@ -30,7 +30,7 @@ export const themeStyles: Record<AppearanceMode, ThemeStyle> = {
     pageBg: "bg-[#08101E]",
     ambientGradient: "from-[#132952]/35 via-[#08101E] to-[#060B14]",
     navGradient: "from-[#102242]/95 via-[#0B172C]/95 to-[#08101E]/95",
-    cardBg: "bg-[#0E1A2F]/90",
+    cardBg: "bg-[#0E1A2F]",
     inputBg: "bg-[#091324]",
     hoverBg: "hover:bg-[#152440]",
     borderColor: "border-[#1E3252]",
@@ -49,7 +49,7 @@ export const themeStyles: Record<AppearanceMode, ThemeStyle> = {
     cardBg: "bg-white",
     inputBg: "bg-slate-50",
     hoverBg: "hover:bg-slate-100",
-    borderColor: "border-slate-200",
+    borderColor: "border-slate-300",
     textPrimary: "text-[#132952]",
     textMuted: "text-slate-500",
     brandGradient: "from-[#1D5CE5] via-[#12A8E8] to-[#0FA6A4]",
@@ -80,7 +80,7 @@ export const executionModeStyles: Record<ExecutionMode, ModeStyle> = {
   safe: {
     accentGradient: "from-emerald-600 via-emerald-500 to-teal-400",
     softBgGradient: "from-emerald-500/15 via-teal-500/5 to-transparent",
-    badgeColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    badgeColor: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
     borderColor: "border-emerald-500/40",
     runButton:
       "bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:brightness-110 text-white",
@@ -88,7 +88,7 @@ export const executionModeStyles: Record<ExecutionMode, ModeStyle> = {
   normal: {
     accentGradient: "from-amber-600 via-amber-500 to-orange-400",
     softBgGradient: "from-amber-500/15 via-orange-500/5 to-transparent",
-    badgeColor: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    badgeColor: "bg-amber-500/15 text-amber-500 border-amber-500/30",
     borderColor: "border-amber-500/40",
     runButton:
       "bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 hover:brightness-110 text-white",

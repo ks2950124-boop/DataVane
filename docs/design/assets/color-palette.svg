@@ -63,7 +63,7 @@
     <text x="28" y="107" fill="#7DD3FC" font-family="Consolas, monospace" font-size="12">navGradient · #102242 → #08101E</text>
 
     <rect x="16" y="128" width="254" height="34" rx="6" fill="#0E1A2F" stroke="#1E3252" />
-    <text x="28" y="149" fill="#F1F5F9" font-family="Consolas, monospace" font-size="12">cardBg · bg-[#0E1A2F]/90</text>
+    <text x="28" y="149" fill="#F1F5F9" font-family="Consolas, monospace" font-size="12">cardBg · bg-[#0E1A2F]</text>
 
     <rect x="16" y="170" width="254" height="34" rx="6" fill="#091324" stroke="#1E3252" />
     <text x="28" y="191" fill="#F1F5F9" font-family="Consolas, monospace" font-size="12">inputBg · bg-[#091324]</text>

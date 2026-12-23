@@ -1,7 +1,7 @@
 # DataVane — Layout, Navigation & Responsive Strategy
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-22
 
 This document defines DataVane's global layout (`src/app/layout.tsx`), Desktop Collapsible Sidebar, Tablet/Mobile Hamburger Overlay Menu, theme-dependent navigation gradients, and bug-free responsive detection.
 
@@ -11,7 +11,7 @@ This document defines DataVane's global layout (`src/app/layout.tsx`), Desktop C
 
 - **Display Everywhere Rule:** Navigation is mounted inside `src/app/layout.tsx` via an `<AppShell>` wrapper around `{children}` so it remains visible and preserves state across every page (`/` workspace, `/login`, `/register`).
 - **Theme-Aware Light Gradient Surface (`theme.navGradient`):**
-  Both the Desktop Sidebar and the Tablet/Mobile Header & Overlay use a subtle, theme-matched Tailwind gradient (`bg-gradient-to-b ${theme.navGradient} backdrop-blur-md`) rather than a flat solid box:
+  Both the Desktop Sidebar and the Tablet/Mobile Header & Overlay use a subtle, theme-matched Tailwind gradient (`bg-linear-to-b ${theme.navGradient} backdrop-blur-md`) rather than a flat solid box:
   - **`datavane`:** `"from-[#102242]/95 via-[#0B172C]/95 to-[#08101E]/95"` (soft maritime sapphire sheen)
   - **`light`:** `"from-sky-50/90 via-white/95 to-teal-50/50"` (light airy blue-to-aqua wash)
   - **`dark`:** `"from-zinc-900/95 via-zinc-950/95 to-black/95"` (subtle carbon sheen)
@@ -30,9 +30,9 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
 |                      |                                                       |
 | TOOLS                | Active Feature Workspace                              |
 | > RLS Tester         | (Input Config / Live Test Result)                     |
-|   SQL Function       |                                                       |
-|   Data Generator     |                                                       |
-|   Concurrency        |                                                       |
+| SQL Function         |                                                       |
+| Data Generator       |                                                       |
+| Concurrency          |                                                       |
 | -------------------- |                                                       |
 | [⚙ Settings]         |                                                       |
 | [Guest · 15 left]    |                                                       |
@@ -63,7 +63,7 @@ On screens narrower than `1024px` (tablets, mobile phones, and half-screen deskt
    - **Left:** `DataVane` icon + wordmark.
    - **Right:** Compact `Safe / Normal` status pill + custom 2-bar animated **Hamburger `<button>`** (bars smoothly rotate into an `X` via pure Tailwind `rotate-45` / `-rotate-45` transitions when open).
 2. **Smooth Frosted Overlay Drawer (DataVane Style):**
-   - Inspired by clean full-viewport mobile menus (like Apple's smooth curtain overlay) but styled in DataVane's own `bg-gradient-to-b ${theme.navGradient} backdrop-blur-xl`.
+   - Inspired by clean full-viewport mobile menus (like Apple's smooth curtain overlay) but styled in DataVane's own `bg-linear-to-b ${theme.navGradient} backdrop-blur-xl`.
    - Slides/fades open below the `h-14` header without cramped sub-menus, presenting touch-friendly (`min-h-[44px]`) `<button>` rows for:
      - Database Target selector & Connection setup
      - `Safe Mode` / `Normal Mode` toggle

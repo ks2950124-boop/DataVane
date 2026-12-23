@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { type ExecutionMode } from "@/lib/themes";
 import {
   ConnectionContext,
   type ConnectionContextValue,
   type ConnectionStatus,
-  type ExecutionMode,
 } from "@/context/ConnectionContext";
 
 export function ConnectionProvider({ children }: { children: ReactNode }) {
