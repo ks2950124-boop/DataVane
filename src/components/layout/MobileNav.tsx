@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/hooks/context/useTheme";
 import { useViewport } from "@/hooks/ui/useViewport";
+import { DataVaneLogo } from "../icons/DataVaneLogo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -65,14 +66,7 @@ export function MobileNav({ dbTarget, onDbTargetChange }: MobileNavProps) {
           onClick={() => setOpen(false)}
           className="flex items-center gap-2.5 min-w-0"
         >
-          <img
-            src="/datavane-icon.svg"
-            alt="DataVane"
-            className="w-7 h-7 shrink-0"
-          />
-          <span className={`font-semibold tracking-tight ${theme.textPrimary}`}>
-            DataVane
-          </span>
+          <DataVaneLogo size={26} />
         </Link>
 
         <div className="flex items-center gap-2.5">

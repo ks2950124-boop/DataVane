@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTheme } from "@/hooks/context/useTheme";
 import { useViewport } from "@/hooks/ui/useViewport";
+import { DataVaneLogo } from "@/components/icons/DataVaneLogo";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -52,16 +53,7 @@ export function DesktopSidebar({
           aria-label="DataVane Home"
           className="flex items-center gap-2.5 min-w-0"
         >
-          <img
-            src="/datavane-icon.svg"
-            alt="DataVane"
-            className="w-7 h-7 shrink-0"
-          />
-          {!collapsed && (
-            <span className={`font-semibold tracking-tight ${theme.textPrimary}`}>
-              DataVane
-            </span>
-          )}
+          <DataVaneLogo size={28} showWordmark={!collapsed} />
         </Link>
 
         <Button

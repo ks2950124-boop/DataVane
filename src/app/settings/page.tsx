@@ -64,14 +64,14 @@ export default function SettingsPage() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       {/* Header */}
-      <div className="space-y-1">
+      <header className="space-y-1">
         <h1 className={`text-2xl font-bold tracking-tight ${theme.textPrimary}`}>
           Settings
         </h1>
         <p className={`text-sm ${theme.textMuted}`}>
           Customize DataVane appearance, execution safety defaults, and local browser cache.
         </p>
-      </div>
+      </header>
 
       {/* 1. Appearance Theme Cards */}
       <section className="space-y-3">

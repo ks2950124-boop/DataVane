@@ -8,6 +8,8 @@ import {
     Settings,
 } from "lucide-react";
 import type { DropdownOption } from "@/components/ui/Dropdown";
+import { DbBrandIcon } from "@/components/icons/DbBrandIcon";
+import { createElement } from "react";
 
 export type DbTarget = "supabase" | "neon" | "postgresql" | "mysql";
 
@@ -22,11 +24,13 @@ export const DB_TARGET_OPTIONS: DropdownOption<DbTarget>[] = [
         value: "supabase",
         label: "Supabase",
         description: "Auth, RLS & Postgres",
+        icon: createElement(DbBrandIcon, { brand: "supabase", size: 16 })
     },
     {
         value: "neon",
         label: "Neon",
         description: "Serverless Postgres",
+        icon: createElement(DbBrandIcon, { brand: "neon", size: 16 }),
         locked: true,
         badge: "Soon",
     },
@@ -34,6 +38,7 @@ export const DB_TARGET_OPTIONS: DropdownOption<DbTarget>[] = [
         value: "postgresql",
         label: "PostgreSQL",
         description: "Standard Postgres",
+        icon: createElement(DbBrandIcon, { brand: "postgresql", size: 16 }),
         locked: true,
         badge: "Soon",
     },
@@ -41,6 +46,7 @@ export const DB_TARGET_OPTIONS: DropdownOption<DbTarget>[] = [
         value: "mysql",
         label: "MySQL",
         description: "Standard MySQL",
+        icon: createElement(DbBrandIcon, { brand: "mysql", size: 16 }),
         locked: true,
         badge: "Soon",
     },
