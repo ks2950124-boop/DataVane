@@ -1,7 +1,7 @@
 # DataVane — Project Task Tracker
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-24
 
 **Status Legend:** `[x]` Done | `[-]` In Progress | `[ ]` To Do
 
@@ -34,9 +34,14 @@
 - [x] Scaffold `src/` folders (`context/`, `components/`, `hooks/`, `server/`, `lib/`, `utils/`, `types/`) per [SYSTEM_DESIGN.md](../architecture/SYSTEM_DESIGN.md) & copy official SVGs to `public/` and `src/app/icon.svg`
 - [x] Install core packages (`pg`, `@types/pg`, `swr`, `@faker-js/faker`, `lucide-react`) per [TECH_STACK.md](../architecture/TECH_STACK.md)
 - [x] Build `ConnectionContext` ([BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md); `src/lib/themes.ts` & `ThemeContext.tsx` done) and base UI primitives ([BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md))
-- [ ] Build global `<AppShell>` in `layout.tsx`, `/settings` page, & `loading.tsx` skeletons per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md)
-- [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
+- [x] Build responsive layout & navigation per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md):
+  - [x] `src/hooks/ui/useViewport.ts` (`useSyncExternalStore` + `matchMedia` for breakpoint & `canHover` detection)
+  - [x] Global `<AppShell>` (`navigation.ts`, `DesktopSidebar.tsx`, `MobileNav.tsx`, `AppShell.tsx`) mounted in `src/app/layout.tsx`
+  - [x] `/settings` page (theme preview cards, safety & cache controls) & `loading.tsx` skeletons- [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
+- [ ] Build reusable SVG icon components (`DataVaneLogo.tsx`, `DbBrandIcon.tsx` for Supabase / Neon / PostgreSQL / MySQL) to replace `<img>` / `<Image>`
 - [ ] Build frontend utilities (`validate-uri.ts`, `json-formatter.ts`, `date-formatter.ts`) per [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md)
+- [ ] Eliminate SSR theme flash on page load (read `datavane-theme` cookie in `src/app/layout.tsx`, pass `initialAppearance` to `ThemeProvider`, and sync cookie alongside `localStorage`)
+- [ ] Optimize `loading.tsx` with route-specific skeletons (and a shared `<Skeleton />` primitive) to match each page's actual layout
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
 - [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false` & manual `Refresh Schema` button)
 

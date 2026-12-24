@@ -1,7 +1,7 @@
 ﻿# DataVane â€” Workspace Agent Rules (`GEMINI.md`)
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-24
 
 This file gives every AI session immediate context about **DataVane**, our communication style, and our strict engineering rules.
 
@@ -9,7 +9,7 @@ This file gives every AI session immediate context about **DataVane**, our commu
 
 ## 1. Communication, Pace & Language Rules
 
-- **Chat with User:** Reply in **Traditional Chinese (ç¹é«”ä¸­æ–‡)**. Explain technical or database concepts in plain, easy-to-understand words with simple examples instead of dense jargon.
+- **Chat with User:** Reply in **Traditional Chinese (繁體中文)**. Explain technical or database concepts in plain, easy-to-understand words with simple examples instead of dense jargon.
 - **Project Docs & Code:** Keep all files inside `docs/`, code comments, commit messages, and UI text in **Simple, Clear English**.
 - **Step-by-Step "Understand First" Pace:** Do **not** dump many code files at once or jump ahead unprompted. Write one focused module at a time (~30â€“60 lines per file), keep readability high, and pause so the user can read, ask questions, and confirm before moving to the next file.
 

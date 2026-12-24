@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useTheme } from "@/hooks/context/useTheme";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 interface DataTableProps<T extends Record<string, unknown>> {
   rows: readonly T[];
@@ -86,20 +88,20 @@ export function DataTable<T extends Record<string, unknown>>({
         <div
           className={`flex items-center justify-between gap-2 px-3 py-2 border-b ${theme.borderColor} ${theme.inputBg}`}
         >
-          <span className={`text-xs font-mono ${theme.textMuted}`}>
-            {title ?? `${rows.length} rows`}
-          </span>
+          <div className="flex items-center gap-2">
+            {title && (
+              <span className={`text-xs font-mono ${theme.textMuted}`}>{title}</span>
+            )}
+            <Badge variant="muted">{rows.length} rows</Badge>
+          </div>
           {hasNestedObject && (
-            <button
-              type="button"
+            <Button
+              size="xs"
+              variant={flatten ? "primary" : "secondary"}
               onClick={() => setFlatten((prev) => !prev)}
-              className={`rounded-md border px-2 py-0.5 text-[11px] font-mono cursor-pointer outline-none transition ${flatten
-                ? theme.badgeColor
-                : `${theme.cardBg} ${theme.textMuted} ${theme.borderColor} ${theme.hoverBg}`
-                }`}
             >
               {flatten ? "Flatten: ON" : "Flatten JSON"}
-            </button>
+            </Button>
           )}
         </div>
       )}

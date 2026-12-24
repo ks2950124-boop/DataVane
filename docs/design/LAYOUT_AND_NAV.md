@@ -1,7 +1,7 @@
 # DataVane — Layout, Navigation & Responsive Strategy
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-24
 
 This document defines DataVane's global layout (`src/app/layout.tsx`), Desktop Collapsible Sidebar, Tablet/Mobile Hamburger Overlay Menu, theme-dependent navigation gradients, and bug-free responsive detection.
 
@@ -44,9 +44,11 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
   2. **Database Target `Dropdown`:** Shows **`Supabase`** (active default) and locked future options (`🔒 Neon`, `🔒 PostgreSQL`, `🔒 MySQL` with `"Soon"` badge).
   3. **Core Tools List & Active Route Highlight (`usePathname`):** Direct `<Link>` items for `/` (Overview), `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency`. Compares `usePathname()` against each item's path to show an active brand-gradient left bar, highlighted background, and bold text so users always know where they are.
   4. **Bottom Utilities (`/settings` & Quota):** Instead of cramming theme dropdowns into a narrow sidebar footer, a clean **`Settings` (`/settings`)** link item sits at the bottom (working identically in both `256px` expanded and `68px` icon-only states) alongside the Account / Guest Quota status pill.
+
 - **Collapsed State (`w-[68px]`):**
   - **Mandatory Overflow & Touch Lock:** Must include `overflow-hidden` (`overflow-x-hidden whitespace-nowrap select-none`) on the sidebar container and inner items so hidden labels or icons can **never** overflow horizontally or be accidentally dragged/shifted by touch input.
   - Displays compact [`datavane-icon.svg`](./assets/datavane-icon.svg), expand `<button>`, centered `18px` tool icons, and clean hover tooltip labels (only when `canHover` is `true`), maximizing horizontal room for wide SQL tables.
+
 - **Anti-Lag Rule for Charts (Future Recharts / Responsive Containers):**
   - Animating CSS `width` (`transition-[width] duration-300`) triggers layout reflow on every animation frame, which causes libraries like **Recharts (`<ResponsiveContainer>`)** to re-render 60 times in 300ms and freeze the UI.
   - **Prevention Guardrails:**

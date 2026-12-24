@@ -29,6 +29,7 @@ interface DropdownProps<T extends string = string> {
   emptyText?: string;
   className?: string;
   ariaLabel?: string;
+  align?: "left" | "right";
 }
 
 export function Dropdown<T extends string = string>({ // T must be the one kind of string
@@ -41,6 +42,7 @@ export function Dropdown<T extends string = string>({ // T must be the one kind 
   emptyText = "No options available",
   className = "",
   ariaLabel,
+  align = "left"
 }: DropdownProps<T>) {
   const { theme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
@@ -115,8 +117,8 @@ export function Dropdown<T extends string = string>({ // T must be the one kind 
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute z-50 mt-1.5 w-full max-h-60 overflow-y-auto rounded-lg border p-1 shadow-xl ${theme.cardBg} ${theme.borderColor}`}
-        >
+          className={`absolute z-50 mt-1.5 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-lg border p-1 shadow-xl scrollbar-width:thin [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/30 ${align === "right" ? "right-0" : "left-0"
+            } ${theme.cardBg} ${theme.borderColor}`}>
           {options.length === 0 ? (
             <div
               className={`px-3 py-2 text-xs text-center ${theme.textMuted}`}
