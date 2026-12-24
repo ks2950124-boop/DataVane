@@ -1,23 +1,43 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { ThemeContext, type ThemeContextValue } from "@/context/ThemeContext";
 import { useLocalStorage } from "@/hooks/storage/useLocalStorage";
 import { getThemeStyle, type AppearanceMode } from "@/lib/themes";
+import {
+  DEFAULT_APPEARANCE,
+  THEME_STORAGE_KEY,
+  isAppearanceMode,
+  writeThemeCookie,
+} from "@/lib/theme-storage";
 
-const THEME_STORAGE_KEY = "datavane:appearance";
-const DEFAULT_APPEARANCE: AppearanceMode = "datavane";
-
-function isAppearanceMode(raw: string | null): raw is AppearanceMode {
-  return raw === "datavane" || raw === "light" || raw === "dark";
+interface ThemeProviderProps {
+  children: ReactNode;
+  initialAppearance?: AppearanceMode;
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [appearance, setAppearance] = useLocalStorage<AppearanceMode>(
+export function ThemeProvider({
+  children,
+  initialAppearance = DEFAULT_APPEARANCE,
+}: ThemeProviderProps) {
+  const [appearance, setStoredAppearance] = useLocalStorage<AppearanceMode>(
     THEME_STORAGE_KEY,
-    DEFAULT_APPEARANCE,
+    initialAppearance,
     isAppearanceMode
   );
+
+  const setAppearance = useCallback(
+    (next: AppearanceMode) => {
+      setStoredAppearance(next);
+      writeThemeCookie(next);
+    },
+    [setStoredAppearance]
+  );
+
+  // Keep cookie synced on initial drift (e.g. existing localStorage) or cross-tab changes
+  useEffect(() => {
+    writeThemeCookie(appearance);
+  }, [appearance]);
 
   const theme = useMemo(() => getThemeStyle(appearance), [appearance]);
 

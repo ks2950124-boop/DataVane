@@ -40,7 +40,11 @@
   - [x] `/settings` page (theme preview cards, safety & cache controls) & `loading.tsx` skeletons
 - [x] Build reusable SVG icon components (`DataVaneLogo.tsx`, `DbBrandIcon.tsx` for Supabase / Neon / PostgreSQL / MySQL) to replace `<img>` / `<Image>`
 - [x] Build frontend utilities (`validate-uri.ts`, `json-formatter.ts`, `date-formatter.ts`) per [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md)
-- [x] Wire `validateUri` and `Connect` button into `TopWorkspaceStrip` with floating validation popover and `dbTarget` prop- [ ] Eliminate SSR theme flash on page load (read `datavane-theme` cookie in `src/app/layout.tsx`, pass `initialAppearance` to `ThemeProvider`, and sync cookie alongside `localStorage`)
+- [x] Wire `validateUri` and `Connect` button into `TopWorkspaceStrip` with floating validation popover and `dbTarget` prop
+- [x] Eliminate SSR theme flash on page load (note: reading `cookies()` in `layout.tsx` switches pages to dynamic SSR):
+  - [x] Add `src/lib/theme-storage.ts` (`THEME_STORAGE_KEY`, `THEME_COOKIE_NAME`, `DEFAULT_APPEARANCE`, `isAppearanceMode`, `resolveAppearance`, `writeThemeCookie` with auto `Secure` flag on HTTPS)
+  - [x] Update `ThemeProvider.tsx` to accept `initialAppearance` as `useLocalStorage` default and sync `datavane-theme` cookie on change and initial drift
+  - [x] Update `src/app/layout.tsx` (`async` + `await cookies()`) to allowlist-validate `datavane-theme` and pass `initialAppearance` to `ThemeProvider`
 - [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
 - [ ] Optimize `loading.tsx` with route-specific skeletons (and a shared `<Skeleton />` primitive) to match each page's actual layout
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
