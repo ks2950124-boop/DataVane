@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CheckCircle2,
   Database,
@@ -11,12 +11,14 @@ import {
   Table2,
 } from "lucide-react";
 import { useTheme } from "@/hooks/context/useTheme";
+import { useConnection } from "@/hooks/context/useConnection";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
 interface EmptyWorkspaceStateProps {
   toolName: string;
   toolDescription: string;
+  children?: ReactNode;
 }
 
 const SETUP_STEPS = [
@@ -36,9 +38,15 @@ const MOCK_ROLES = ["anon", "authenticated", "service_role"] as const;
 export function EmptyWorkspaceState({
   toolName,
   toolDescription,
+  children,
 }: EmptyWorkspaceStateProps) {
   const { theme } = useTheme();
+  const { status } = useConnection();
   const [showMockSchema, setShowMockSchema] = useState(false);
+
+  if (status === "connected") {
+    return children ? <>{children}</> : null;
+  }
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 lg:py-12">

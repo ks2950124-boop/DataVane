@@ -50,10 +50,13 @@
   - [x] Build `SimulatedWalkthrough.tsx` (3-step pure Tailwind auto-cycling & clickable walkthrough)
   - [x] Assemble `/` Intro page in `src/app/page.tsx` (Hero, `QuickStartBar`, `SimulatedWalkthrough` & 4-tool overview cards)
   - [x] Build `EmptyWorkspaceState.tsx` & wire `/workspace/{rls,functions,generator,concurrency}/page.tsx` (Guided Empty State + Mock Schema preview)
-- [ ] Redesign `ConnectionProvider.tsx` & connection security before DB API integration (per [Connection_Security_Redesign.md](../../z_personal/Connection_Security_Redesign.md)):
-  - [ ] Remove raw `connectionUri` from `ConnectionContext` (keep URI in local `<input>` state with 30s inactivity clear & immediate clear on submit; keep only `dbTarget`, `status`, `displayLabel`, `sessionKey`, `executionMode`, `errorMessage`)
-  - [ ] Build `POST /api/connect` & `POST /api/disconnect` (AES-256-GCM encrypted `HttpOnly; Secure; SameSite=Strict` session cookie + `pagehide` `sendBeacon("/api/disconnect")` auto-disconnect on leave/reload)
-  - [ ] Harden error/log password masking, `SWR` cache clear on disconnect, basic `/api/connect` rate limit, and HTTP security headers (`next.config.ts`)
+- [-] Redesign `ConnectionProvider.tsx` & connection security before DB API integration (per [Connection_Security_Redesign.md](../../z_personal/Connection_Security_Redesign.md)):
+  - [x] Build server-side AES-256-GCM encryption & URI password masking (`src/server/crypto/encryption.ts`)
+  - [x] Build `HttpOnly; SameSite=Strict` Session Cookie helper with 2h server-side TTL (`src/server/db/session-cookie.ts`)
+  - [x] Build `pg` client helper with smart SSL, timeouts & `finally` cleanup (`src/server/db/client.ts`)
+  - [x] Build `POST /api/connect`, `GET /api/session`, and `POST /api/disconnect` (with sliding-window rate limit on `/api/connect`)
+  - [ ] Remove raw `connectionUri` from `ConnectionContext` & update `TopWorkspaceStrip` / `QuickStartBar` (local `<input>` state: immediate clear on submit, `pagehide` clear, 3-min inactivity clear; keep `dbTarget`, `status`, `displayLabel`, `sessionKey`, `executionMode`, `errorMessage`)
+  - [ ] Add HTTP security headers (`next.config.ts`), clear `SWR` cache on disconnect, and sync updated docs (`SYSTEM_DESIGN.md`, `FRONTEND_AND_CACHE.md`, `.env.example`, `Connection_Security_Redesign.md`)
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
 - [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false`, keyed by `sessionKey` & reading URI from `HttpOnly` cookie, plus manual `Refresh Schema` button)
 
