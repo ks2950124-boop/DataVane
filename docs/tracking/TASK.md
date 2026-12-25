@@ -5,7 +5,7 @@
 
 **Status Legend:** `[x]` Done | `[-]` In Progress | `[ ]` To Do
 
-> **Current Focus:** Step 1 — Shell, Contexts, UI primitives, `/settings`, URI validation & SSR theme sync are done! Next up: `/` Intro page (simulated tutorial animation), Connection Security Redesign (`ConnectionProvider.tsx` + `HttpOnly` encrypted session), SQL Safety Guard, and `POST /api/schema`.
+> **Current Focus:** Step 1 — Shell, Contexts, UI primitives, `/settings`, `/` Intro page & `/workspace/*` Empty States are done! Next up: Connection Security Redesign (`ConnectionProvider.tsx` + `HttpOnly` encrypted session), SQL Safety Guard, and `POST /api/schema`.
 
 ---
 
@@ -45,11 +45,11 @@
   - [x] Add `src/lib/theme-storage.ts` (`THEME_STORAGE_KEY`, `THEME_COOKIE_NAME`, `DEFAULT_APPEARANCE`, `isAppearanceMode`, `resolveAppearance`, `writeThemeCookie` with auto `Secure` flag on HTTPS)
   - [x] Update `ThemeProvider.tsx` to accept `initialAppearance` as `useLocalStorage` default and sync `datavane-theme` cookie on change and initial drift
   - [x] Update `src/app/layout.tsx` (`async` + `await cookies()`) to allowlist-validate `datavane-theme` and pass `initialAppearance` to `ThemeProvider`
-- [-] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md):
+- [x] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md):
   - [x] Build `QuickStartBar.tsx` (Hero URI input with `validateUri` & launch to `/workspace/rls`)
   - [x] Build `SimulatedWalkthrough.tsx` (3-step pure Tailwind auto-cycling & clickable walkthrough)
   - [x] Assemble `/` Intro page in `src/app/page.tsx` (Hero, `QuickStartBar`, `SimulatedWalkthrough` & 4-tool overview cards)
-  - [ ] Build `EmptyWorkspaceState.tsx` & wire `/workspace/{rls,functions,generator,concurrency}/page.tsx` (Guided Empty State + Mock Schema preview)
+  - [x] Build `EmptyWorkspaceState.tsx` & wire `/workspace/{rls,functions,generator,concurrency}/page.tsx` (Guided Empty State + Mock Schema preview)
 - [ ] Redesign `ConnectionProvider.tsx` & connection security before DB API integration (per [Connection_Security_Redesign.md](../../z_personal/Connection_Security_Redesign.md)):
   - [ ] Remove raw `connectionUri` from `ConnectionContext` (keep URI in local `<input>` state with 30s inactivity clear & immediate clear on submit; keep only `dbTarget`, `status`, `displayLabel`, `sessionKey`, `executionMode`, `errorMessage`)
   - [ ] Build `POST /api/connect` & `POST /api/disconnect` (AES-256-GCM encrypted `HttpOnly; Secure; SameSite=Strict` session cookie + `pagehide` `sendBeacon("/api/disconnect")` auto-disconnect on leave/reload)
