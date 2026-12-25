@@ -1,7 +1,7 @@
 # DataVane — Product Requirements Document (PRD)
 
 - **Created Date:** 2026-12-18
-- **Last Edit Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-25
 - **App Type:** Cloud-Hosted Web Application (Open in browser, no local `npm` startup needed)
 - **Target Database (v1):** PostgreSQL & Supabase
 
@@ -110,6 +110,7 @@ Test if a query or SQL function breaks when many users trigger it at the exact s
 - **Result Summary:**
   - Show how many requests succeeded, how many failed, and response times.
   - Optional **Check Query** after the run (e.g., check that `remaining_stock >= 0`) to confirm no race-condition bug occurred.
+  - **`Safe Mode` vs `Normal Mode`:** `Safe Mode` detects deadlocks, lock timeouts, and constraint errors without modifying data, but cannot verify final committed state via a Check Query because every worker rolls back. Switch to `Normal Mode` when running a post-run Check Query to verify persisted state.
 
 ---
 

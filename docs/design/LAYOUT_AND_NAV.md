@@ -1,7 +1,7 @@
 # DataVane — Layout, Navigation & Responsive Strategy
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-24
+- **Last Edit Date:** 2026-12-25
 
 This document defines DataVane's global layout (`src/app/layout.tsx`), Desktop Collapsible Sidebar, Tablet/Mobile Hamburger Overlay Menu, theme-dependent navigation gradients, and bug-free responsive detection.
 
@@ -9,7 +9,8 @@ This document defines DataVane's global layout (`src/app/layout.tsx`), Desktop C
 
 ## 1. Global App Shell (`src/app/layout.tsx`)
 
-- **Display Everywhere Rule:** Navigation is mounted inside `src/app/layout.tsx` via an `<AppShell>` wrapper around `{children}` so it remains visible and preserves state across every page (`/` workspace, `/login`, `/register`).
+- **Display Everywhere Rule:** Navigation (Desktop Sidebar and Mobile Header/Drawer) is mounted inside `src/app/layout.tsx` via an `<AppShell>` wrapper around `{children}` so it remains visible and preserves state across every page (`/`, `/workspace/*`, `/settings`, `/login`, `/register`).
+- **Workspace-Only Responsive `TopWorkspaceStrip`:** `TopWorkspaceStrip` (Connection URI bar / Connected status + `Disconnect` button + `Safe / Normal` switcher) is mounted **only on `/workspace/*` routes** (`pathname.startsWith("/workspace")`) across both desktop (`sticky top-0`) and tablet/mobile (`sticky top-14`, right below `MobileNav`). When connected, it collapses the URI input into a compact status bar with a sanitized `host:port/db` label and manual **`Disconnect`** button. This prevents a duplicate URI bar on `/` (which owns its Quick-Start Connection bar in the hero) and keeps `/settings`, `/login`, and `/register` uncluttered.
 - **Theme-Aware Light Gradient Surface (`theme.navGradient`):**
   Both the Desktop Sidebar and the Tablet/Mobile Header & Overlay use a subtle, theme-matched Tailwind gradient (`bg-linear-to-b ${theme.navGradient} backdrop-blur-md`) rather than a flat solid box:
   - **`datavane`:** `"from-[#102242]/95 via-[#0B172C]/95 to-[#08101E]/95"` (soft maritime sapphire sheen)
@@ -24,10 +25,12 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
 
 ```text
 +--------------------+---------------------------------------------------------+
-| [Logo] DataVane [«]  | Top Workspace Strip: [Connection URI] [Safe / Normal] |
+| [Logo] DataVane [«]  | Top Workspace Strip (/workspace/* only): [URI] [Mode] |
 | -------------------- | ----------------------------------------------------- |
 | Target: [Supabase▾]  |                                                       |
-|                      |                                                       |
+| -------------------- |                                                       |
+| [🧭 Get Started]     |                                                       |
+| -------------------- |                                                       |
 | TOOLS                | Active Feature Workspace                              |
 | > RLS Tester         | (Input Config / Live Test Result)                     |
 | SQL Function         |                                                       |
@@ -42,7 +45,7 @@ Rendered with `hidden lg:flex flex-col shrink-0 h-screen sticky top-0 border-r` 
 - **Expanded State (`w-64` / `256px`):**
   1. **Brand Header:** Full `DataVane` logo + collapse `<button>` (`PanelLeftClose` icon).
   2. **Database Target `Dropdown`:** Shows **`Supabase`** (active default) and locked future options (`🔒 Neon`, `🔒 PostgreSQL`, `🔒 MySQL` with `"Soon"` badge).
-  3. **Core Tools List & Active Route Highlight (`usePathname`):** Direct `<Link>` items for `/` (Overview), `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency`. Compares `usePathname()` against each item's path to show an active brand-gradient left bar, highlighted background, and bold text so users always know where they are.
+  3. **Standalone `Get Started` (`/`) + Core `TOOLS` Group (`usePathname`):** Keeps `Get Started` (`/`) separated above a subtle divider from the 4 testing tools (`/workspace/rls`, `/workspace/functions`, `/workspace/generator`, `/workspace/concurrency`). Compares `usePathname()` against each item's path to show an active brand-gradient left bar, highlighted background, and bold text so users always know where they are.
   4. **Bottom Utilities (`/settings` & Quota):** Instead of cramming theme dropdowns into a narrow sidebar footer, a clean **`Settings` (`/settings`)** link item sits at the bottom (working identically in both `256px` expanded and `68px` icon-only states) alongside the Account / Guest Quota status pill.
 
 - **Collapsed State (`w-[68px]`):**

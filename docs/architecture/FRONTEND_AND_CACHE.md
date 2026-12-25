@@ -1,7 +1,7 @@
 # DataVane — Frontend State, SWR Caching & Utilities
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-25
 
 This document defines DataVane's client-side global state (`React Context`), `SWR` caching rules, App Router navigation (`useRouter` / `usePathname`), and frontend utility guards.
 
@@ -13,9 +13,10 @@ Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`
 
 1. **`ThemeContext.ts` + `ThemeProvider.tsx` (`hooks/context/useTheme.ts`):**
    - Provider `.tsx` exports **only** the `ThemeProvider` component (keeping `createContext` in `.ts` and `useTheme` in `src/hooks/context/`) so Next.js Fast Refresh never triggers a full page reload.
-   - Powered by `hooks/storage/useLocalStorage.ts` (`useSyncExternalStore`) to sync `AppearanceMode` (`"datavane" | "light" | "dark"`) safely across SSR and browser tabs.
-2. **`ConnectionContext.tsx` (`useConnection`):**
-   - Holds `connectionUri` in **React memory only** (`useState`) — it contains a plain-text DB password, so it is **never** written to `localStorage`, `sessionStorage`, IndexedDB, or readable cookies (users re-enter it after a page refresh; see [MISTAKES_LOG.md](../tracking/MISTAKES_LOG.md) M-001), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
+   - Powered by `hooks/storage/useLocalStorage.ts` (`useSyncExternalStore`) to sync `AppearanceMode` (`"datavane" | "light" | "dark"`) across browser tabs, paired with `src/lib/theme-storage.ts` (`datavane-theme` cookie) and `await cookies()` in `src/app/layout.tsx` to prevent SSR theme flash on first paint.
+2. **`ConnectionContext.ts` + `ConnectionProvider.tsx` (`hooks/context/useConnection.ts`):**
+   - Holds `dbTarget` (`"supabase" | "neon" | "postgresql" | "mysql"`, shared by Sidebar, `TopWorkspaceStrip`, and `/` Intro page), `connectionUri` in **React memory only** (`useState`) — it contains a plain-text DB password, so it is **never** written to `localStorage`, `sessionStorage`, IndexedDB, or readable cookies (see [MISTAKES_LOG.md](../tracking/MISTAKES_LOG.md) M-001), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
+   - **Connection Lifecycle:** Persists across in-app route changes (because `ConnectionProvider` is mounted in `src/app/layout.tsx`), provides a manual `disconnect()` action (resets `connectionUri`, `status`, and `executionMode` back to `"safe"`), and listens to `window` `pagehide` to auto-disconnect when leaving or reloading the site.
 
 ---
 
@@ -45,7 +46,8 @@ Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`
 - **Active Nav Bar Status (`usePathname`):**
   - Sidebar and Mobile Hamburger items compare `usePathname()` against each item's `href` to highlight the current route (brand gradient left accent bar + active badge + bold text) so users always know which page they are on.
 - **Multi-Tab Tool Sessions (`useToolTabs.ts` — Like Supabase SQL Editor Tabs):**
-  - Inside `/workspace/rls`, `/workspace/functions`, and `/workspace/concurrency`, users can open multiple lightweight tabs (e.g., `[SELECT · anon]`, `[DELETE · user_2]`, `[+ New Tab]`, up to 8 open tabs per tool stored in `localStorage`/`sessionStorage`).
+  - Inside `/workspace/rls`, `/workspace/functions`, and `/workspace/concurrency`, users can open multiple lightweight tabs (e.g., `[SELECT · anon]`, `[DELETE · user_2]`, `[+ New Tab]`, up to 8 open tabs per tool stored in `localStorage`).
+  - **Security Rule (M-001):** Custom JWT payloads or any secret-bearing inputs MUST remain in React memory only and be stripped before persisting tab state or presets to `localStorage`.
   - Switching tabs swaps form inputs and the last on-screen result in `0ms` without overwriting work or hitting the database.
 - **Render Efficiency (`useMemo` & `useCallback` Rule):**
   - Always wrap Context `value` objects and action handlers in `useMemo` / `useCallback` so consumers do not re-render unnecessarily.

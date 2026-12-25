@@ -1,7 +1,7 @@
 # DataVane — Feature Views & Workspace Panels (`src/components/features/`)
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-25
 
 This document defines the screen structure inside `/workspace/*` for the Top Connection Strip, the 4 Core Testing Tools, and the Live Result Panel.
 
@@ -11,10 +11,11 @@ This document defines the screen structure inside `/workspace/*` for the Top Con
 
 Displayed at the top of `/workspace/*` above whichever testing tool is active:
 
-1. **Connection String Bar & `Refresh Schema` Action:**
-   - Masked `<input type="password">` (`mono` style, validated by `validate-uri.ts`) with show/hide `<button>`, **`Connect`** `<button>`, and **`Refresh Schema`** `<button>` (triggers `SWR` `mutate()` whenever the user adds tables or functions in Supabase).
-   - Helper hint reminding users to paste their **Supabase Session Pooler URI (`port 5432`)** for IPv4 cloud compatibility.
-   - Displays green dot + table/function/role summary badge once `/api/schema` succeeds.
+1. **Connection String Bar, Connected Summary & `Disconnect` / `Refresh Schema` Actions:**
+   - Responsive across desktop (`sticky top-0`) and tablet/mobile (`sticky top-14` below `MobileNav`).
+   - **Disconnected state:** Masked `<input type="password" autoComplete="off" spellCheck={false}>` (`mono` style, validated by `validate-uri.ts`) with **`Connect`** `<button>` and helper hint reminding users to paste their **Supabase Session Pooler URI (`port 5432`)** for IPv4 cloud compatibility.
+   - **Connected state:** Collapses into a compact status bar displaying a green dot + sanitized `host:port/db` label (never exposing the password), a manual **`Disconnect`** `<button>` (clears connection state, resets to `Safe Mode`, and clears `SWR` schema cache), and **`Refresh Schema`** `<button>` (triggers `SWR` `mutate()` whenever the user adds tables or functions in Supabase).
+   - **Lifecycle:** In-app route changes keep the connection alive (`ConnectionProvider` lives in `layout.tsx`), while leaving or reloading the website triggers automatic disconnect (`pagehide`).
 2. **Global Execution Mode Switch (`Safe Mode` vs `Normal Mode`):**
    - Prominent segmented `<button>` toggle right beside the Connection Bar:
      - **`Safe Mode` (Default):** Emerald-Teal gradient pill (`SAFE · AUTO-ROLLBACK`).
@@ -74,7 +75,7 @@ All 4 testing tools share one predictable two-zone layout inside `<main classNam
 - **Inputs:**
   - **Target Query / Function `Textarea`:** SQL call to fire simultaneously (e.g., `SELECT redeem_coupon('PROMO10');`).
   - **Concurrent Workers Control:** Quick `<button>` presets (`5`, `10`, `25`, `50`) + number `Input` (`2–10` cap for Guests, `2–50` for Logged-In users).
-  - **Post-Run Check Query `Textarea` (Optional):** Verification query after all workers finish (e.g., `SELECT stock FROM items WHERE id = 1` -> check `stock >= 0`).
+  - **Post-Run Check Query `Textarea` (Optional):** Verification query after all workers finish (e.g., `SELECT stock FROM items WHERE id = 1` -> check `stock >= 0`). Requires **`Normal Mode`** to verify final committed state (in **`Safe Mode`**, every worker rolls back, so it detects deadlocks, lock timeouts, and constraint errors without modifying data).
 - **Result View:**
   - **Summary Metric Cards:** `Total Workers`, `Succeeded`, `Failed / Locked`, and `Min / Avg / Max Latency (ms)`.
   - Grouped error messages (e.g., constraint violations or lock errors) + Post-Run Check Query **`PASS` / `FAIL`** result.
@@ -88,5 +89,5 @@ At the top of each feature panel's Input section sits a **Multi-Tab Strip** (jus
 
 0. **`Multi-Tab Session Strip` (`[Tab 1] [Tab 2] [+]`):** Lets users keep multiple drafts open at once inside the same tool (e.g., one tab testing `SELECT` and another tab testing `DELETE`) and click between them in `0ms` without losing inputs or results.
 1. **`Saved Presets Dropdown` (`0 <select>`):** Custom `<button>` dropdown listing all saved presets for the active tool (filtered by current `tool_type`). Clicking an item loads it into the active tab; each list row also has a small delete (`Trash2`) `<button>` to remove unwanted presets.
-2. **`Save Preset` `<button>`:** Prompts for a short preset name (e.g., `"Admin can delete meal"`) and saves the current form inputs into `localStorage` (and syncs to `test_presets` in Step 5 if logged in).
+2. **`Save Preset` `<button>`:** Prompts for a short preset name (e.g., `"Admin can delete meal"`) and saves the current form inputs into `localStorage` (and syncs to `test_presets` in Step 5 if logged in). **Security Rule (M-001):** Custom JWT payloads or any secret-bearing inputs MUST stay in React memory only and be stripped before persisting tab state or presets to `localStorage`.
 3. **`Re-run` `<button>`:** Executes the loaded preset against the target database in 1 click—with **zero** historical run log clutter stored in DataVane's database.

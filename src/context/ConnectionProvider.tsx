@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { type ExecutionMode } from "@/lib/themes";
+import { type DbTarget } from "@/lib/nav/navConfig";
 import {
   ConnectionContext,
   type ConnectionContextValue,
@@ -9,6 +10,7 @@ import {
 } from "@/context/ConnectionContext";
 
 export function ConnectionProvider({ children }: { children: ReactNode }) {
+  const [dbTarget, setDbTarget] = useState<DbTarget>("supabase");
   // SECURITY: The URI contains a plain-text DB password.
   // Keep it in memory ONLY. Never write it to localStorage / sessionStorage / cookies.
   const [connectionUri, setUri] = useState("");
@@ -36,21 +38,39 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
 
   const disconnect = useCallback(() => {
     setUri("");
+    setExecutionMode("safe");
     setStatus("disconnected");
   }, [setStatus]);
 
+  // Auto-disconnect when leaving or reloading the website (also prevents bfcache retention)
+  useEffect(() => {
+    window.addEventListener("pagehide", disconnect);
+    return () => window.removeEventListener("pagehide", disconnect);
+  }, [disconnect]);
+
   const contextValue = useMemo<ConnectionContextValue>(
     () => ({
+      dbTarget,
       connectionUri,
       executionMode,
       status,
       errorMessage,
+      setDbTarget,
       setConnectionUri,
       setExecutionMode,
       setStatus,
       disconnect,
     }),
-    [connectionUri, executionMode, status, errorMessage, setConnectionUri, setStatus, disconnect]
+    [
+      dbTarget,
+      connectionUri,
+      executionMode,
+      status,
+      errorMessage,
+      setConnectionUri,
+      setStatus,
+      disconnect,
+    ]
   );
 
   return (

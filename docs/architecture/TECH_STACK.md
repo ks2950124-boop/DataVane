@@ -1,7 +1,7 @@
 # DataVane — Tech Stack & Architecture
 
 - **Created Date:** 2026-12-18
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-25
 - **Design Principle:** Fast to build, easy to understand, custom UI, and $0 cost to deploy.
 
 ---
@@ -12,7 +12,7 @@
 | :--------------------------- | :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
 | **Frontend**                 | **Next.js (App Router) + TypeScript**            | Web interface, multi-route navigation (`usePathname` / `useRouter`), and React Context state.                                      |
 | **Client Data Cache**        | **`SWR` (`swr`)**                                | Caches database schema metadata (`revalidateOnFocus: false` + manual `mutate()`) and Step 5 presets to avoid duplicate requests.    |
-| **Styling & UI**             | **Pure Tailwind CSS** *(+ `lucide-react` icons)* | Custom-built, unique developer UI (`0%` raw CSS, `0` component libraries, `0 <select>`).                                           |
+| **Styling & UI**             | **Pure Tailwind CSS** *(+ `lucide-react` & `simple-icons`)* | Custom-built, unique developer UI (`0%` raw CSS, `0` component libraries, `0 <select>`).                                           |
 | **Backend**                  | **Next.js API Routes (Node.js Runtime)**         | Server-side endpoints (`app/api/*`) that connect to user databases and run tests.                                                  |
 | **Target DB Client**         | **`pg` (`node-postgres`)**                       | Connects dynamically to any user's Postgres/Supabase Connection String to run SQL, `ROLLBACK` transactions, and concurrency tests. |
 | **Fake Data Engine**         | **`@faker-js/faker`**                            | Generates realistic fake values (names, emails, UUIDs, dates, numbers) for the Test Data Generator.                                |
@@ -61,7 +61,8 @@ To make sure everything runs smoothly on **Vercel + Supabase**, we will follow f
    - Every API route that uses `pg` must run on the standard Node.js runtime (`export const runtime = "nodejs";`), because Edge runtime does not allow raw PostgreSQL TCP connections.
 2. **Recommend Supabase Session Pooler URI (`port 5432`):**
    - Supabase's direct database URL (`db.xxx.supabase.co`) uses IPv6, while Vercel uses IPv4.
-   - DataVane's connection input will guide users to copy their **Supabase Session Pooler URI** (`aws-0-xxx.pooler.supabase.com:5432`), which works over IPv4 and supports transactions, `SET LOCAL ROLE`, and concurrency tests.
+   - DataVane's connection input will guide users to copy their **Supabase Session Pooler URI** (`aws-0-xxx.pooler.supabase.com:5432`), which works over IPv4 and is safest for transactions, `SET LOCAL ROLE`, `BEGIN ... ROLLBACK`, and session GUCs.
+   - *(Note: **Transaction Pooler (`port 6543`)** is also supported over IPv4 for high-worker concurrency tests of 25–50 workers as long as `pg` uses unnamed statements inside transactions.)*
 3. **Always Close Connections Immediately:**
    - Because Vercel runs serverless functions, DataVane must close every `pg` client/pool (`await pool.end()`) inside a `finally` block right after each test finishes so we never exhaust the user's database connection limit.
 4. **Server-Side SQL Safety Guard:**

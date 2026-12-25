@@ -1,7 +1,7 @@
 # DataVane — Auth DB Schema, Quotas & Environment Config
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-20
+- **Last Edit Date:** 2026-12-25
 
 This document defines DataVane's Step 5 Supabase tables, Guest vs. Logged-In usage quotas, required `.env.example` variables, and `.gitignore` hygiene.
 
@@ -50,6 +50,9 @@ Steps 1–4 require **zero** database tables for DataVane itself. In Step 5, Dat
 Steps 1–4 run locally with **zero required environment variables**. A committed `.env.example` documents all variables needed once Step 5 and Vercel deployment are enabled:
 
 ```ini
+# App Base URL (used by src/app/layout.tsx metadataBase)
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
 # Step 5: DataVane's Own Supabase Project (Auth & Saved Presets)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key

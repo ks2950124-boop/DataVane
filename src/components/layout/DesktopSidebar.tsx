@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   DB_TARGET_OPTIONS,
+  GET_STARTED_NAV_ITEM,
   SETTINGS_NAV_ITEM,
   TOOL_NAV_ITEMS,
   type DbTarget,
@@ -33,6 +34,8 @@ export function DesktopSidebar({
   const { theme } = useTheme();
   const { canHover } = useViewport();
 
+  const GetStartedIcon = GET_STARTED_NAV_ITEM.icon;
+  const isGetStartedActive = pathname === GET_STARTED_NAV_ITEM.href;
   const SettingsIcon = SETTINGS_NAV_ITEM.icon;
   const isSettingsActive = pathname === SETTINGS_NAV_ITEM.href;
 
@@ -87,8 +90,26 @@ export function DesktopSidebar({
         </div>
       )}
 
-      {/* Core Tools Navigation */}
+      {/* Navigation: Get Started (standalone) + Core Tools */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-1">
+        <Link
+          href={GET_STARTED_NAV_ITEM.href}
+          title={collapsed && canHover ? GET_STARTED_NAV_ITEM.label : undefined}
+          className={`relative flex items-center rounded-lg text-sm transition-colors ${collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-2.5 px-3 py-2"
+            } ${isGetStartedActive
+              ? `${theme.badgeColor} font-semibold`
+              : `${theme.textMuted} ${theme.hoverBg}`
+            }`}
+        >
+          {isGetStartedActive && (
+            <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-linear-to-b from-sky-400 to-teal-400" />
+          )}
+          <GetStartedIcon className="w-4.5 h-4.5 shrink-0" />
+          {!collapsed && <span className="truncate">{GET_STARTED_NAV_ITEM.label}</span>}
+        </Link>
+
+        <div className={`my-2.5 border-t ${theme.borderColor}`} />
+
         {!collapsed && (
           <p className={`text-[11px] font-medium uppercase tracking-wider mb-1.5 px-2.5 ${theme.textMuted}`}>
             Tools

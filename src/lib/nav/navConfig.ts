@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-    LayoutDashboard,
+    Compass,
     ShieldCheck,
     Code2,
     Database,
@@ -52,8 +52,13 @@ export const DB_TARGET_OPTIONS: DropdownOption<DbTarget>[] = [
     },
 ];
 
+export const GET_STARTED_NAV_ITEM: NavItem = {
+    label: "Get Started",
+    href: "/",
+    icon: Compass,
+};
+
 export const TOOL_NAV_ITEMS: NavItem[] = [
-    { label: "Overview", href: "/", icon: LayoutDashboard },
     { label: "RLS Tester", href: "/workspace/rls", icon: ShieldCheck },
     { label: "SQL Function", href: "/workspace/functions", icon: Code2 },
     { label: "Data Generator", href: "/workspace/generator", icon: Database },

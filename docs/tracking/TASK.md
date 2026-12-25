@@ -1,11 +1,11 @@
 # DataVane — Project Task Tracker
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-24
+- **Last Edit Date:** 2026-12-25
 
 **Status Legend:** `[x]` Done | `[-]` In Progress | `[ ]` To Do
 
-> **Current Focus:** Step 1 — Environment initialized & verified! Next up: `ThemeContext`, `ConnectionContext`, base UI primitives (`Button`, `Input`, `Textarea`, `Dropdown`), and global `<AppShell>`.
+> **Current Focus:** Step 1 — Shell, Contexts, UI primitives, `/settings`, URI validation & SSR theme sync are done! Next up: `/` Intro page (simulated tutorial animation), Connection Security Redesign (`ConnectionProvider.tsx` + `HttpOnly` encrypted session), SQL Safety Guard, and `POST /api/schema`.
 
 ---
 
@@ -36,7 +36,7 @@
 - [x] Build `ConnectionContext` ([BRAND_AND_THEME.md](../design/BRAND_AND_THEME.md); `src/lib/themes.ts` & `ThemeContext.tsx` done) and base UI primitives ([BASE_ELEMENTS.md](../design/BASE_ELEMENTS.md))
 - [x] Build responsive layout & navigation per [LAYOUT_AND_NAV.md](../design/LAYOUT_AND_NAV.md):
   - [x] `src/hooks/ui/useViewport.ts` (`useSyncExternalStore` + `matchMedia` for breakpoint & `canHover` detection)
-  - [x] Global `<AppShell>` (`navigation.ts`, `DesktopSidebar.tsx`, `MobileNav.tsx`, `AppShell.tsx`) mounted in `src/app/layout.tsx`
+  - [x] Global `<AppShell>` (`navConfig.ts`, `DesktopSidebar.tsx`, `MobileNav.tsx`, `AppShell.tsx`) mounted in `src/app/layout.tsx`
   - [x] `/settings` page (theme preview cards, safety & cache controls) & `loading.tsx` skeletons
 - [x] Build reusable SVG icon components (`DataVaneLogo.tsx`, `DbBrandIcon.tsx` for Supabase / Neon / PostgreSQL / MySQL) to replace `<img>` / `<Image>`
 - [x] Build frontend utilities (`validate-uri.ts`, `json-formatter.ts`, `date-formatter.ts`) per [FRONTEND_AND_CACHE.md](../architecture/FRONTEND_AND_CACHE.md)
@@ -45,10 +45,17 @@
   - [x] Add `src/lib/theme-storage.ts` (`THEME_STORAGE_KEY`, `THEME_COOKIE_NAME`, `DEFAULT_APPEARANCE`, `isAppearanceMode`, `resolveAppearance`, `writeThemeCookie` with auto `Secure` flag on HTTPS)
   - [x] Update `ThemeProvider.tsx` to accept `initialAppearance` as `useLocalStorage` default and sync `datavane-theme` cookie on change and initial drift
   - [x] Update `src/app/layout.tsx` (`async` + `await cookies()`) to allowlist-validate `datavane-theme` and pass `initialAppearance` to `ThemeProvider`
-- [ ] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md)
-- [ ] Optimize `loading.tsx` with route-specific skeletons (and a shared `<Skeleton />` primitive) to match each page's actual layout
+- [-] Build `/` Intro page (simulated tutorial animation) & `/workspace/*` Guided Empty State per [ONBOARDING_AND_STATES.md](../design/ONBOARDING_AND_STATES.md):
+  - [x] Build `QuickStartBar.tsx` (Hero URI input with `validateUri` & launch to `/workspace/rls`)
+  - [x] Build `SimulatedWalkthrough.tsx` (3-step pure Tailwind auto-cycling & clickable walkthrough)
+  - [x] Assemble `/` Intro page in `src/app/page.tsx` (Hero, `QuickStartBar`, `SimulatedWalkthrough` & 4-tool overview cards)
+  - [ ] Build `EmptyWorkspaceState.tsx` & wire `/workspace/{rls,functions,generator,concurrency}/page.tsx` (Guided Empty State + Mock Schema preview)
+- [ ] Redesign `ConnectionProvider.tsx` & connection security before DB API integration (per [Connection_Security_Redesign.md](../../z_personal/Connection_Security_Redesign.md)):
+  - [ ] Remove raw `connectionUri` from `ConnectionContext` (keep URI in local `<input>` state with 30s inactivity clear & immediate clear on submit; keep only `dbTarget`, `status`, `displayLabel`, `sessionKey`, `executionMode`, `errorMessage`)
+  - [ ] Build `POST /api/connect` & `POST /api/disconnect` (AES-256-GCM encrypted `HttpOnly; Secure; SameSite=Strict` session cookie + `pagehide` `sendBeacon("/api/disconnect")` auto-disconnect on leave/reload)
+  - [ ] Harden error/log password masking, `SWR` cache clear on disconnect, basic `/api/connect` rate limit, and HTTP security headers (`next.config.ts`)
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
-- [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false` & manual `Refresh Schema` button)
+- [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false`, keyed by `sessionKey` & reading URI from `HttpOnly` cookie, plus manual `Refresh Schema` button)
 
 ---
 
@@ -83,6 +90,7 @@
 - [ ] Build AES-256-GCM encryption (`encryption.ts`) & Guest quota (`guest-quota.ts` `HttpOnly` signed cookie: 15 runs/24h & max 10 workers)
 - [ ] Build `/login` & `/register` pages and `SWR` cloud sync for saved connections & test presets
 - [ ] Deploy MVP to Vercel and verify end-to-end
+- [ ] Optimize `loading.tsx` with route-specific skeletons (and a shared `<Skeleton />` primitive) to match each page's actual layout
 
 ---
 

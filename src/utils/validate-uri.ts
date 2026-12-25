@@ -21,10 +21,10 @@ const DB_URI_RULES: Record<DbTarget, DbUriRule> = {
   supabase: {
     label: "Supabase (PostgreSQL)",
     protocols: ["postgres:", "postgresql:"],
-    example: "postgresql://postgres.ref:password@aws-0-region.pooler.supabase.com:6543/postgres",
+    example: "postgresql://postgres.ref:password@aws-0-region.pooler.supabase.com:5432/postgres",
     checkWarning: (parsed) =>
       SUPABASE_DIRECT_HOST_PATTERN.test(parsed.hostname)
-        ? "Switch to the Session/Transaction Pooler URI (*.pooler.supabase.com) for reliable connections."
+        ? "Switch to the Session Pooler URI (*.pooler.supabase.com:5432) for reliable IPv4 connections."
         : null,
   },
   neon: {

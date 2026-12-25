@@ -38,7 +38,7 @@ export const themeStyles: Record<AppearanceMode, ThemeStyle> = {
     textMuted: "text-slate-400",
     brandGradient: "from-[#2575FC] via-[#15B2E8] to-[#16CBB8]",
     buttonPrimary:
-      "bg-gradient-to-r from-[#2575FC] via-[#15B2E8] to-[#16CBB8] text-white hover:brightness-110",
+      "bg-linear-to-r from-[#2575FC] via-[#15B2E8] to-[#16CBB8] text-white hover:brightness-110",
     badgeColor: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     ringColor: "focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400",
   },
@@ -54,7 +54,7 @@ export const themeStyles: Record<AppearanceMode, ThemeStyle> = {
     textMuted: "text-slate-500",
     brandGradient: "from-[#1D5CE5] via-[#12A8E8] to-[#0FA6A4]",
     buttonPrimary:
-      "bg-gradient-to-r from-[#1D5CE5] via-[#12A8E8] to-[#0FA6A4] text-white hover:brightness-105",
+      "bg-linear-to-r from-[#1D5CE5] via-[#12A8E8] to-[#0FA6A4] text-white hover:brightness-105",
     badgeColor: "bg-sky-100 text-sky-700 border-sky-200",
     ringColor: "focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500",
   },
@@ -70,7 +70,7 @@ export const themeStyles: Record<AppearanceMode, ThemeStyle> = {
     textMuted: "text-zinc-400",
     brandGradient: "from-blue-500 via-cyan-400 to-teal-400",
     buttonPrimary:
-      "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 text-white hover:brightness-110",
+      "bg-linear-to-r from-blue-600 via-cyan-500 to-teal-500 text-white hover:brightness-110",
     badgeColor: "bg-zinc-800 text-zinc-200 border-zinc-700",
     ringColor: "focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-400",
   },
@@ -83,7 +83,7 @@ export const executionModeStyles: Record<ExecutionMode, ModeStyle> = {
     badgeColor: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
     borderColor: "border-emerald-500/40",
     runButton:
-      "bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:brightness-110 text-white",
+      "bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:brightness-110 text-white",
   },
   normal: {
     accentGradient: "from-amber-600 via-amber-500 to-orange-400",
@@ -91,7 +91,7 @@ export const executionModeStyles: Record<ExecutionMode, ModeStyle> = {
     badgeColor: "bg-amber-500/15 text-amber-500 border-amber-500/30",
     borderColor: "border-amber-500/40",
     runButton:
-      "bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 hover:brightness-110 text-white",
+      "bg-linear-to-r from-amber-600 via-amber-500 to-orange-500 hover:brightness-110 text-white",
   },
 };
 

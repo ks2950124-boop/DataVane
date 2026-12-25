@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/hooks/context/useTheme";
+import { useConnection } from "@/hooks/context/useConnection";
 import { useViewport } from "@/hooks/ui/useViewport";
 import { DataVaneLogo } from "../icons/DataVaneLogo";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Dropdown } from "@/components/ui/Dropdown";
 import {
   DB_TARGET_OPTIONS,
+  GET_STARTED_NAV_ITEM,
   SETTINGS_NAV_ITEM,
   TOOL_NAV_ITEMS,
   type DbTarget,
@@ -25,8 +27,12 @@ export function MobileNav({ dbTarget, onDbTargetChange }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { theme } = useTheme();
+  const { executionMode } = useConnection();
   const { isDesktop } = useViewport();
+  const isSafe = executionMode === "safe";
 
+  const GetStartedIcon = GET_STARTED_NAV_ITEM.icon;
+  const isGetStartedActive = pathname === GET_STARTED_NAV_ITEM.href;
   const SettingsIcon = SETTINGS_NAV_ITEM.icon;
   const isSettingsActive = pathname === SETTINGS_NAV_ITEM.href;
 
@@ -70,7 +76,9 @@ export function MobileNav({ dbTarget, onDbTargetChange }: MobileNavProps) {
         </Link>
 
         <div className="flex items-center gap-2.5">
-          <Badge variant="safe">Safe</Badge>
+          <Badge variant={isSafe ? "safe" : "normal"}>
+            {isSafe ? "Safe" : "Normal"}
+          </Badge>
 
           {/* 2-bar animated hamburger button */}
           <Button
@@ -118,8 +126,22 @@ export function MobileNav({ dbTarget, onDbTargetChange }: MobileNavProps) {
             />
           </div>
 
-          {/* Tools */}
+          {/* Get Started (standalone) + Tools */}
           <nav className="space-y-1">
+            <Link
+              href={GET_STARTED_NAV_ITEM.href}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 min-h-11 px-3.5 rounded-lg text-sm transition-colors ${isGetStartedActive
+                ? `${theme.badgeColor} font-semibold`
+                : `${theme.textPrimary} ${theme.hoverBg}`
+                }`}
+            >
+              <GetStartedIcon className="w-4.5 h-4.5 shrink-0" />
+              <span>{GET_STARTED_NAV_ITEM.label}</span>
+            </Link>
+
+            <div className={`my-3 border-t ${theme.borderColor}`} />
+
             <p
               className={`text-[11px] font-medium uppercase tracking-wider mb-2 px-1 ${theme.textMuted}`}
             >
