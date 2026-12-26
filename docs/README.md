@@ -2,7 +2,7 @@
 
 - **Project Version:** v1.0.0 *(Single Source of Truth — individual docs do not duplicate version numbers)*
 - **Created Date:** 2026-12-18
-- **Last Edit Date:** 2026-12-22
+- **Last Edit Date:** 2026-12-26
 
 Welcome to the **DataVane** documentation folder. Documents are split into concise, single-responsibility files (~60–100 lines each) so both developers and AI sessions can read only what is needed.
 
@@ -20,7 +20,8 @@ docs/
 │   └── PRD.md                          # Product Requirements Document
 ├── architecture/                       # How the system works (stack, state, APIs, DB, env)
 │   ├── TECH_STACK.md                   # Core technologies (Next.js, SWR, pg, Tailwind, Vercel)
-│   ├── SYSTEM_DESIGN.md                # src/ directory tree, folder boundaries & 5 API specs
+│   ├── SYSTEM_DESIGN.md                # src/ directory tree, folder boundaries & API specs
+│   ├── CONNECTION_SECURITY.md          # AES-256-GCM HttpOnly session cookie & pg lifecycle flow
 │   ├── FRONTEND_AND_CACHE.md           # React Context, SWR caching, routing & utility helpers
 │   └── AUTH_DB_AND_ENV.md              # Step 5 3-table schema, Guest quotas, .env.example & .gitignore
 └── design/                             # How the app looks & behaves (100% Tailwind UI specs)
@@ -47,7 +48,8 @@ docs/
 | **`tracking/`**     | [MISTAKES_LOG.md](./tracking/MISTAKES_LOG.md)                 | **Active** | Security & design mistakes, root causes, fixes, and "never again" rules. Read before coding.                   |
 | **`product/`**      | [PRD.md](./product/PRD.md)                                    | **Ready**  | MVP problem statement, 4 core testing tools, `Safe`/`Normal` modes, and build order.                           |
 | **`architecture/`** | [TECH_STACK.md](./architecture/TECH_STACK.md)                 | **Ready**  | Next.js, Node.js API routes, `SWR`, pure Tailwind CSS, `pg`, `@faker-js/faker`, Supabase, Vercel.              |
-| **`architecture/`** | [SYSTEM_DESIGN.md](./architecture/SYSTEM_DESIGN.md)           | **Active** | `src/` modular codebase tree, client/server boundaries, and 5 `POST /api/*` contracts.                         |
+| **`architecture/`** | [SYSTEM_DESIGN.md](./architecture/SYSTEM_DESIGN.md)           | **Active** | `src/` modular codebase tree, client/server boundaries, and `/api/*` contracts.                                |
+| **`architecture/`** | [CONNECTION_SECURITY.md](./architecture/CONNECTION_SECURITY.md) | **Ready**  | AES-256-GCM `HttpOnly` session cookie lifecycle, `pg.Client` flowcharts & HTTP security headers.               |
 | **`architecture/`** | [FRONTEND_AND_CACHE.md](./architecture/FRONTEND_AND_CACHE.md) | **Ready**  | `ThemeContext` & `ConnectionContext`, `SWR` schema cache vs `no-store` tests, `usePathname`, & `utils/`.       |
 | **`architecture/`** | [AUTH_DB_AND_ENV.md](./architecture/AUTH_DB_AND_ENV.md)       | **Ready**  | Step 5 3-table schema (`profiles`, `saved_connections`, `test_presets`), Guest cookie quota, & `.env.example`. |
 | **`design/`**       | [BRAND_AND_THEME.md](./design/BRAND_AND_THEME.md)             | **Ready**  | Official SVG logos, `src/lib/themes.ts` (`DataVane`/`Light`/`Dark`), fonts & icon rules.                       |

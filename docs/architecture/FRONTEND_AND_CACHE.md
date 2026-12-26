@@ -1,7 +1,7 @@
 # DataVane — Frontend State, SWR Caching & Utilities
 
 - **Created Date:** 2026-12-20
-- **Last Edit Date:** 2026-12-25
+- **Last Edit Date:** 2026-12-26
 
 This document defines DataVane's client-side global state (`React Context`), `SWR` caching rules, App Router navigation (`useRouter` / `usePathname`), and frontend utility guards.
 
@@ -15,15 +15,16 @@ Mounted inside `src/app/layout.tsx` so state persists across `/`, `/workspace/*`
    - Provider `.tsx` exports **only** the `ThemeProvider` component (keeping `createContext` in `.ts` and `useTheme` in `src/hooks/context/`) so Next.js Fast Refresh never triggers a full page reload.
    - Powered by `hooks/storage/useLocalStorage.ts` (`useSyncExternalStore`) to sync `AppearanceMode` (`"datavane" | "light" | "dark"`) across browser tabs, paired with `src/lib/theme-storage.ts` (`datavane-theme` cookie) and `await cookies()` in `src/app/layout.tsx` to prevent SSR theme flash on first paint.
 2. **`ConnectionContext.ts` + `ConnectionProvider.tsx` (`hooks/context/useConnection.ts`):**
-   - Holds `dbTarget` (`"supabase" | "neon" | "postgresql" | "mysql"`, shared by Sidebar, `TopWorkspaceStrip`, and `/` Intro page), `connectionUri` in **React memory only** (`useState`) — it contains a plain-text DB password, so it is **never** written to `localStorage`, `sessionStorage`, IndexedDB, or readable cookies (see [MISTAKES_LOG.md](../tracking/MISTAKES_LOG.md) M-001), active `ExecutionMode` (`"safe" | "normal"`), and connection status (`"disconnected" | "connecting" | "connected" | "error"`).
-   - **Connection Lifecycle:** Persists across in-app route changes (because `ConnectionProvider` is mounted in `src/app/layout.tsx`), provides a manual `disconnect()` action (resets `connectionUri`, `status`, and `executionMode` back to `"safe"`), and listens to `window` `pagehide` to auto-disconnect when leaving or reloading the site.
+   - **Never stores raw `connectionUri` in Context** (see [MISTAKES_LOG.md](../tracking/MISTAKES_LOG.md) M-001 and [CONNECTION_SECURITY.md](./CONNECTION_SECURITY.md)). Holds only non-sensitive metadata: `dbTarget`, `status` (`"disconnected" | "connecting" | "connected" | "error"`), sanitized `displayLabel`, random `sessionKey`, `executionMode` (`"safe" | "normal"`), and `errorMessage`.
+   - **Transient Inputs (`useTransientUri.ts`):** Unsubmitted URI strings live in local `<input type="password">` state only and auto-clear immediately on submit, on `pagehide`, and after 3 minutes of inactivity.
+   - **Connection Lifecycle:** `connect(uri)` posts to `/api/connect` (issuing an AES-256-GCM encrypted `HttpOnly` session cookie with 2h TTL). On mount / page refresh (`F5`), `ConnectionProvider` calls `GET /api/session` (with `AbortController` cleanup) to restore `displayLabel` and `sessionKey`. `disconnect()` calls `POST /api/disconnect`, resets `executionMode` to `"safe"`, and clears SWR `schema:*` cache.
 
 ---
 
 ## 2. Caching Strategy (`SWR` vs `no-store`)
 
 1. **Cache Schema Metadata with `SWR` (`useSchema.ts`):**
-   - Uses `swr` keyed by a hash of `connectionUri` (in-memory cache only; never persisted) with:
+   - Uses `swr` keyed by `schema:${sessionKey}` (non-sensitive random session ID; in-memory cache only, cleared on `disconnect()`) with:
      - `revalidateOnFocus: false` and `revalidateOnReconnect: false` (prevents spamming the user's Supabase DB every time they alt-tab back from VS Code!).
    - Switching between `/workspace/rls`, `/workspace/functions`, `/workspace/generator`, and `/workspace/concurrency` reads from the `SWR` cache in **`0ms`** with zero extra network calls.
    - Clicking **`Refresh Schema`** calls `mutate()` to fetch fresh tables, roles, and functions on demand.

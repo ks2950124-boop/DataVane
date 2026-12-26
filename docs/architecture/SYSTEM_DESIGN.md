@@ -1,9 +1,9 @@
 # DataVane — System Design & Codebase Architecture
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-25
+- **Last Edit Date:** 2026-12-26
 
-This document defines DataVane's `src/` directory layout, strict frontend/backend import boundaries, server execution safety flow, and the 5 backend API contracts. *(See [FRONTEND_AND_CACHE.md](./FRONTEND_AND_CACHE.md) for Context/SWR/Utilities and [AUTH_DB_AND_ENV.md](./AUTH_DB_AND_ENV.md) for Step 5 DB & `.env.example`.)*
+This document defines DataVane's `src/` directory layout, strict frontend/backend import boundaries, server execution safety flow, and backend API contracts. *(See [CONNECTION_SECURITY.md](./CONNECTION_SECURITY.md) for session cookie flows, [FRONTEND_AND_CACHE.md](./FRONTEND_AND_CACHE.md) for Context/SWR/Utilities, and [AUTH_DB_AND_ENV.md](./AUTH_DB_AND_ENV.md) for Step 5 DB & `.env.example`.)*
 
 ---
 
@@ -29,7 +29,10 @@ DataVane/
     │   │   ├── generator/page.tsx
     │   │   └── concurrency/page.tsx
     │   ├── (auth)/                 # Step 5 only: /login & /register pages
-    │   └── api/                    # Backend API Endpoints (all set runtime = "nodejs")
+    │   └── api/                    # Backend API Endpoints (Node.js runtime by default under cacheComponents; do NOT export runtime)
+    │       ├── connect/route.ts    # POST: test pg URI, issue encrypted HttpOnly session cookie
+    │       ├── session/route.ts    # GET: verify cookie & return safe displayLabel/sessionKey
+    │       ├── disconnect/route.ts # POST: clear HttpOnly session cookie
     │       ├── schema/route.ts
     │       ├── generate/route.ts
     │       └── test/
@@ -53,16 +56,16 @@ DataVane/
     ├── hooks/                      # Categorized Custom React Hooks
     │   ├── storage/                # Browser external store hooks (useLocalStorage; never for secrets)
     │   ├── context/                # Context consumer hooks (useTheme, useConnection)
-    │   ├── ui/                     # Viewport & tab state hooks (useViewport, useToolTabs)
+    │   ├── ui/                     # Viewport, transient URI & tab hooks (useViewport, useTransientUri, useToolTabs)
     │   └── data/                   # API & SWR hooks (useSchema, usePresets, useTestRunner)
     │
     ├── server/                     # Backend-Only Logic (NEVER imported by components/, context/, or hooks/)
-    │   ├── db/                     # client.ts, transaction.ts (ROLLBACK/COMMIT), sql-guard.ts (Block DROP/TRUNCATE)
+    │   ├── db/                     # client.ts, session-cookie.ts, transaction.ts (ROLLBACK/COMMIT), sql-guard.ts
     │   ├── services/               # schema-reader, rls-runner, function-runner, data-generator, concurrency-runner
-    │   └── crypto/                 # Step 5: encryption.ts (AES-256-GCM) & guest-quota.ts (HttpOnly signed cookie)
+    │   └── crypto/                 # encryption.ts (AES-256-GCM + URI masking) & Step 5 guest-quota.ts
     │
     ├── lib/                        # themes.ts, theme-storage.ts, nav/navConfig.ts & Step 5 supabase/ client
-    ├── utils/                      # validate-uri.ts, json-formatter.ts, date-formatter.ts, fk-sorter.ts, faker-mapper.ts
+    ├── utils/                      # validate-uri.ts, uri-feedback.ts, json-formatter.ts, date-formatter.ts, fk-sorter.ts, faker-mapper.ts
     └── types/                      # schema.ts, testing.ts, preset.ts
 ```
 
@@ -74,7 +77,7 @@ DataVane/
 | :------------------------ | :------------- | :----------------------------------------------- | :------------------------------------------------------------------ |
 | `src/components/`         | Browser        | `context/`, `hooks/`, `utils/`, `types/`, `lib/` | Pure Tailwind UI. **Never** import `src/server/`.                   |
 | `src/context/` & `hooks/` | Browser        | `utils/`, `types/`, `lib/`                       | Global Context, `SWR` schema cache, and `fetch("/api/...")`.        |
-| `src/app/api/`            | Node.js Server | `server/`, `utils/`, `types/`, `lib/`            | Thin HTTP handlers calling `src/server/` (`runtime = "nodejs"`).    |
+| `src/app/api/`            | Node.js Server | `server/`, `utils/`, `types/`, `lib/`            | Thin HTTP handlers calling `src/server/` (Node.js default; no `runtime` export). |
 | `src/server/`             | Node.js Server | `utils/`, `types/` (`+ pg`, `crypto`)            | Postgres engine, `ROLLBACK` runner, and `DROP`/`TRUNCATE` guard.    |
 | `src/utils/` & `types/`   | Anywhere       | `types/`                                         | Pure helper formatters/validators and shared TypeScript interfaces. |
 
@@ -100,12 +103,15 @@ graph LR
 
 ## 4. Backend API Endpoints (`src/app/api/*`)
 
-All endpoints use **`POST`** so Connection Strings travel inside the HTTPS body and never appear in URLs:
+Only `POST /api/connect` receives the raw `uri` in the HTTPS JSON body (and immediately encrypts it into an `HttpOnly` session cookie). All database testing endpoints read and decrypt the URI from that cookie on the server:
 
-| Endpoint                | Input Summary                                                                                    | Output Summary                                                                           |
-| :---------------------- | :----------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
-| `/api/schema`           | `{ connectionUri }`                                                                              | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions.  |
-| `/api/test/rls`         | `{ connectionUri, mode, role, userId?, customJwt?, table, action, payload?, filter?, expected }` | `{ passed, rowCount, rows, error?, durationMs }`.                                        |
-| `/api/test/function`    | `{ connectionUri, mode, functionName, args, expectedValue?, expectError? }`                      | `{ passed, actualOutput, error?, rolledBack, durationMs }`.                              |
-| `/api/generate`         | `{ connectionUri, action: "preview" \| "insert" \| "undo", tablesConfig, insertedIds? }`         | 5-row preview, batch-inserted IDs (for 1-Click Undo), or `.sql` export.                  |
-| `/api/test/concurrency` | `{ connectionUri, mode, sqlOrFunction, workerCount (2..50), checkQuery? }`                       | `{ totalWorkers, succeeded, failed, errors[], minMs, maxMs, avgMs, checkQueryResult? }` *(note: `checkQuery` verifies persisted state only in `normal` mode; `safe` mode rolls back each worker and catches deadlocks, lock timeouts & constraint errors)*. |
+| Endpoint                     | Input Summary                                                                           | Output Summary                                                                           |
+| :--------------------------- | :-------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `POST /api/connect`          | `{ uri, dbTarget? }` *(rate-limited 10/min per IP)*                                     | `{ connected: true, displayLabel, sessionKey }` + sets `HttpOnly` session cookie.        |
+| `GET /api/session`           | *(reads `HttpOnly` cookie; never returns URI)*                                          | `{ connected, displayLabel, sessionKey }`.                                               |
+| `POST /api/disconnect`       | *(clears `HttpOnly` cookie)*                                                            | `{ connected: false }`.                                                                  |
+| `POST /api/schema`           | *(reads `HttpOnly` cookie)*                                                             | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions.  |
+| `POST /api/test/rls`         | `{ mode, role, userId?, customJwt?, table, action, payload?, filter?, expected }`       | `{ passed, rowCount, rows, error?, durationMs }`.                                        |
+| `POST /api/test/function`    | `{ mode, functionName, args, expectedValue?, expectError? }`                            | `{ passed, actualOutput, error?, rolledBack, durationMs }`.                              |
+| `POST /api/generate`         | `{ action: "preview" \| "insert" \| "undo", tablesConfig, insertedIds? }`               | 5-row preview, batch-inserted IDs (for 1-Click Undo), or `.sql` export.                  |
+| `POST /api/test/concurrency` | `{ mode, sqlOrFunction, workerCount (2..50), checkQuery? }`                             | `{ totalWorkers, succeeded, failed, errors[], minMs, maxMs, avgMs, checkQueryResult? }` *(note: `checkQuery` verifies persisted state only in `normal` mode; `safe` mode rolls back each worker and catches deadlocks, lock timeouts & constraint errors)*. |

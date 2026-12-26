@@ -12,15 +12,15 @@ export type ConnectionStatus =
 
 export interface ConnectionContextValue {
   dbTarget: DbTarget; // Defaults to "supabase" (shared across Sidebar, Strip & Intro page)
-  connectionUri: string; // In-memory only (never persisted — contains DB password)
-  executionMode: ExecutionMode; // Defaults to "safe" (BEGIN ... ROLLBACK)
   status: ConnectionStatus;
+  displayLabel: string | null; // Sanitized host label from server (never contains password)
+  sessionKey: string | null; // Random non-sensitive ID used as the SWR schema cache key
+  executionMode: ExecutionMode; // Defaults to "safe" (BEGIN ... ROLLBACK)
   errorMessage: string | null;
   setDbTarget: (target: DbTarget) => void;
-  setConnectionUri: (uri: string) => void;
   setExecutionMode: (mode: ExecutionMode) => void;
-  setStatus: (status: ConnectionStatus, errorMessage?: string | null) => void;
-  disconnect: () => void;
+  connect: (uri: string) => Promise<boolean>;
+  disconnect: () => Promise<void>;
 }
 
 export const ConnectionContext = createContext<ConnectionContextValue | null>(

@@ -1,27 +1,26 @@
 "use client";
 
-import { useCallback, useMemo, useState, type SubmitEvent } from "react";
+import { useCallback, useMemo, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Compass, Plug, AlertCircle, AlertTriangle } from "lucide-react";
+import { ArrowRight, Compass, Plug, Unplug, AlertCircle, AlertTriangle } from "lucide-react";
 import { useTheme } from "@/hooks/context/useTheme";
 import { useConnection } from "@/hooks/context/useConnection";
+import { useTransientUri } from "@/hooks/ui/useTransientUri";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 import { validateUri } from "@/utils/validate-uri";
-import type { DbTarget } from "@/lib/nav/navConfig";
-
-const PLACEHOLDERS: Record<DbTarget, string> = {
-  supabase: "postgresql://postgres.ref:pass@aws-0-region.pooler.supabase.com:5432/postgres",
-  neon: "postgresql://user:pass@ep-example.neon.tech/neondb?sslmode=require",
-  postgresql: "postgresql://user:pass@host:5432/postgres",
-  mysql: "mysql://user:pass@host:3306/database",
-};
+import { getUriFeedback, URI_PLACEHOLDERS } from "@/utils/uri-feedback";
 
 export function QuickStartBar() {
   const router = useRouter();
   const { appearance, theme } = useTheme();
-  const { dbTarget, setConnectionUri } = useConnection();
-  const [draftUri, setDraftUri] = useState("");
+  const { dbTarget, status, displayLabel, errorMessage, connect, disconnect } =
+    useConnection();
+  const { draftUri, setDraftUri, clearDraftUri } = useTransientUri();
+
+  const isConnected = status === "connected";
+  const isConnecting = status === "connecting";
 
   const validation = useMemo(
     () => validateUri(draftUri, dbTarget),
@@ -30,18 +29,23 @@ export function QuickStartBar() {
 
   const canLaunch =
     validation.status === "valid" || validation.status === "warning";
-  const showFeedback =
-    validation.status === "error" || validation.status === "warning";
-  const isError = validation.status === "error";
+  const feedback = getUriFeedback({ validation, status, errorMessage, draftUri });
+  const isError = feedback?.tone === "error";
 
   const handleLaunch = useCallback(
-    (e: SubmitEvent<HTMLFormElement>) => {
+    async (e: SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
-      if (!canLaunch) return;
-      setConnectionUri(draftUri);
-      router.push("/workspace/rls");
+      if (!canLaunch || isConnecting) return;
+
+      const uriToConnect = draftUri;
+      // Clear local URI state immediately on submit (never wait for response)
+      clearDraftUri();
+      const connected = await connect(uriToConnect);
+      if (connected) {
+        router.push("/workspace/rls");
+      }
     },
-    [canLaunch, draftUri, setConnectionUri, router]
+    [canLaunch, isConnecting, draftUri, clearDraftUri, connect, router]
   );
 
   const feedbackTone = isError
@@ -51,6 +55,46 @@ export function QuickStartBar() {
     : appearance === "light"
       ? "bg-amber-50 border-amber-300 text-amber-800"
       : "bg-amber-950/40 border-amber-500/40 text-amber-300";
+
+  if (isConnected) {
+    return (
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-3.5 bg-emerald-500/5 border-emerald-500/30">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Badge variant="pass" className="shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span>Connected</span>
+          </Badge>
+          <span
+            className={`font-mono text-xs truncate ${theme.textPrimary}`}
+            title={displayLabel ?? "Connected database"}
+          >
+            {displayLabel ?? "Connected database"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => router.push("/workspace/rls")}
+          >
+            <span>Open Workspace</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void disconnect()}
+          >
+            <Unplug className="w-3.5 h-3.5" />
+            <span>Disconnect</span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -66,7 +110,7 @@ export function QuickStartBar() {
             spellCheck={false}
             value={draftUri}
             onChange={(e) => setDraftUri(e.target.value)}
-            placeholder={PLACEHOLDERS[dbTarget]}
+            placeholder={URI_PLACEHOLDERS[dbTarget]}
             aria-label="Paste Database Connection URI"
           />
         </div>
@@ -75,16 +119,16 @@ export function QuickStartBar() {
           type="submit"
           variant="primary"
           size="md"
-          disabled={!canLaunch}
+          disabled={!canLaunch || isConnecting}
           className="shrink-0"
         >
           <Plug className="w-4 h-4" />
-          <span>Connect &amp; Launch</span>
+          <span>{isConnecting ? "Connecting..." : "Connect & Launch"}</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
       </form>
 
-      {showFeedback && (
+      {feedback && (
         <div
           role="status"
           className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${feedbackTone}`}
@@ -95,10 +139,10 @@ export function QuickStartBar() {
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="font-medium wrap-break-word">{validation.message}</p>
-            {validation.hint && (
+            <p className="font-medium wrap-break-word">{feedback.message}</p>
+            {feedback.hint && (
               <p className={`mt-0.5 break-all ${theme.textMuted}`}>
-                {validation.hint}
+                {feedback.hint}
               </p>
             )}
           </div>
@@ -108,8 +152,10 @@ export function QuickStartBar() {
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <p className={`text-xs ${theme.textMuted}`}>
           Recommended: Supabase{" "}
-          <span className="font-mono">Session Pooler (port 5432)</span> · Safe
-          Rollback enabled by default.
+          <span className="font-mono">Session Pooler (port 5432)</span> · Encode
+          special password chars (<span className="font-mono">@ → %40</span>,{" "}
+          <span className="font-mono"># → %23</span>,{" "}
+          <span className="font-mono">% → %25</span>).
         </p>
 
         <Button
