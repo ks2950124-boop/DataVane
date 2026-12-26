@@ -1,7 +1,7 @@
 ﻿# DataVane — Workspace Agent Rules (`GEMINI.md`)
 
 - **Created Date:** 2026-12-19
-- **Last Edit Date:** 2026-12-25
+- **Last Edit Date:** 2026-12-26
 
 This file gives every AI session immediate context about **DataVane**, our communication style, and our strict engineering rules.
 
@@ -46,7 +46,7 @@ DataVane is a lightweight, cloud-hosted **PostgreSQL & Supabase** testing worksp
    - **React Performance & Architecture:** Use `useSyncExternalStore` for browser APIs (`localStorage`, `sessionStorage`, `matchMedia`), keep `.tsx` files exporting only React Components for Next.js Fast Refresh (keep `createContext` in `.ts` and hooks under `src/hooks/{storage,context,ui,data}/`), use `useMemo` and `useCallback` for Context values/handlers/20+ table derivations, and prefer TypeScript generics (`<T>`) over `any`.
    - **`pg` (`node-postgres`)** for dynamic connections to user databases (do NOT use Prisma/Drizzle for target user databases).
 2. **Database Execution Safety:**
-   - Every DB API route MUST set `export const runtime = "nodejs";`.
+   - **Next.js 16 + `cacheComponents: true`:** All API routes run on the Node.js runtime by default — do **NOT** export `runtime = "nodejs"` (it throws a build error under `cacheComponents`; see `MISTAKES_LOG.md` M-002).
    - Support **`Safe Mode` (Default — `BEGIN ... ROLLBACK`)** and **`Normal Mode` (`COMMIT` / keep changes)**.
    - **Hard Block:** Reject destructive SQL statements (**`DROP`**, **`TRUNCATE`**) on the server in **all** modes.
    - **No Connection Leaks:** Always close `pg` clients/pools inside a `finally` block right after each request finishes.

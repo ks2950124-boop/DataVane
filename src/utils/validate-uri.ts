@@ -71,6 +71,34 @@ export function validateUri(
     };
   }
 
+  // Check raw authority section (between "://" and first "/", "?", or "#")
+  // for unencoded '@' or '%' inside user:password credentials.
+  const schemeEnd = trimmed.indexOf("://");
+  if (schemeEnd !== -1) {
+    const afterScheme = trimmed.slice(schemeEnd + 3);
+    const authority = afterScheme.split(/[/?#]/, 1)[0] ?? "";
+    const atCount = (authority.match(/@/g) ?? []).length;
+
+    if (atCount > 1) {
+      return {
+        status: "error",
+        message: "Unencoded '@' detected in credentials (often inside the password).",
+        hint: "URL-encode '@' in your password as '%40' (also: # -> %23, % -> %25).",
+      };
+    }
+
+    if (atCount === 1) {
+      const credentials = authority.slice(0, authority.indexOf("@"));
+      if (/%(?![0-9a-fA-F]{2})/.test(credentials)) {
+        return {
+          status: "error",
+          message: "Unencoded '%' detected in credentials (often inside the password).",
+          hint: "URL-encode '%' in your password as '%25' (also: @ -> %40, # -> %23).",
+        };
+      }
+    }
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
@@ -78,7 +106,16 @@ export function validateUri(
     return {
       status: "error",
       message: "Invalid URI format.",
-      hint: `Expected format: ${rule.example}`,
+      hint: `Expected format: ${rule.example} — Tip: URL-encode special password characters (@ -> %40, # -> %23, % -> %25).`,
+    };
+  }
+
+  // '#' starts a URL fragment and truncates the host when left unencoded in passwords
+  if (parsed.hash) {
+    return {
+      status: "error",
+      message: "Unencoded '#' detected in URI (often inside the password).",
+      hint: "URL-encode special characters in your password: # -> %23, @ -> %40, % -> %25, ? -> %3F.",
     };
   }
 

@@ -5,8 +5,6 @@ import { setConnectionSession } from "@/server/db/session-cookie";
 import { validateUri } from "@/utils/validate-uri";
 import type { DbTarget } from "@/lib/nav/navConfig";
 
-export const runtime = "nodejs";
-
 // Basic in-memory sliding-window rate limit per IP (resets on cold start; fine for MVP).
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 10;
@@ -56,7 +54,7 @@ export async function POST(request: NextRequest) {
   const uri = typeof body.uri === "string" ? body.uri.trim() : "";
   const target: DbTarget =
     typeof body.dbTarget === "string" &&
-    SUPPORTED_PG_TARGETS.has(body.dbTarget as DbTarget)
+      SUPPORTED_PG_TARGETS.has(body.dbTarget as DbTarget)
       ? (body.dbTarget as DbTarget)
       : "supabase";
 
