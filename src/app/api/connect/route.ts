@@ -8,10 +8,31 @@ import type { DbTarget } from "@/lib/nav/navConfig";
 // Basic in-memory sliding-window rate limit per IP (resets on cold start; fine for MVP).
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 10;
+const MAX_TRACKED_IPS = 500;
 const rateBuckets = new Map<string, number[]>();
+let lastPruneAt = 0;
+
+/** Removes expired IP entries so the in-memory Map cannot grow without bound. */
+function pruneExpiredBuckets(now: number): void {
+  if (now - lastPruneAt < RATE_WINDOW_MS && rateBuckets.size <= MAX_TRACKED_IPS) {
+    return;
+  }
+  lastPruneAt = now;
+
+  for (const [ip, timestamps] of rateBuckets) {
+    const active = timestamps.filter((ts) => now - ts < RATE_WINDOW_MS);
+    if (active.length === 0) {
+      rateBuckets.delete(ip);
+    } else {
+      rateBuckets.set(ip, active);
+    }
+  }
+}
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  pruneExpiredBuckets(now);
+
   const recent = (rateBuckets.get(ip) ?? []).filter(
     (timestamp) => now - timestamp < RATE_WINDOW_MS
   );
@@ -27,9 +48,10 @@ function isRateLimited(ip: string): boolean {
 }
 
 function getClientIp(request: NextRequest): string {
+  // Prefer proxy-provided x-real-ip (e.g. Vercel) over client-spoofable x-forwarded-for[0].
   return (
+    request.headers.get("x-real-ip")?.trim() ||
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
     "local"
   );
 }

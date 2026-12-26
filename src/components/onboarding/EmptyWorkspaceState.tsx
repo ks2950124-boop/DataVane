@@ -48,6 +48,25 @@ export function EmptyWorkspaceState({
     return children ? <>{children}</> : null;
   }
 
+  if (status === "restoring") {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 lg:py-12">
+        <div
+          role="status"
+          aria-live="polite"
+          className={`rounded-xl border p-6 sm:p-7 space-y-4 animate-pulse ${theme.cardBg} ${theme.borderColor}`}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="h-5 w-44 rounded bg-slate-500/20" />
+            <div className="h-5 w-28 rounded-full bg-slate-500/20" />
+          </div>
+          <div className="h-4 w-3/4 rounded bg-slate-500/15" />
+          <div className="h-24 w-full rounded-lg bg-slate-500/10" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 lg:py-12">
       <section

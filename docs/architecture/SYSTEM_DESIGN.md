@@ -87,7 +87,7 @@ DataVane/
 
 ```mermaid
 graph LR
-    UI["Frontend Hook (POST /api/...)"] --> API["API Route (runtime = nodejs)"]
+    UI["Frontend Hook (fetch /api/...)"] --> API["API Route (Node.js Default)"]
     API --> GUARD["sql-guard.ts (Reject DROP / TRUNCATE)"]
     API --> TX["transaction.ts (Open pg Client)"]
     GUARD --> TX
@@ -103,14 +103,14 @@ graph LR
 
 ## 4. Backend API Endpoints (`src/app/api/*`)
 
-Only `POST /api/connect` receives the raw `uri` in the HTTPS JSON body (and immediately encrypts it into an `HttpOnly` session cookie). All database testing endpoints read and decrypt the URI from that cookie on the server:
+Only `POST /api/connect` receives the raw `uri` in the HTTPS JSON body (and immediately encrypts it into an `HttpOnly` session cookie). All database endpoints read and decrypt the URI from that cookie on the server, and verify the client's `X-DataVane-Session-Key` header against the cookie's `sessionKey` (`409 Conflict` on mismatch) so a second browser tab cannot silently switch the active database:
 
 | Endpoint                     | Input Summary                                                                           | Output Summary                                                                           |
 | :--------------------------- | :-------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | `POST /api/connect`          | `{ uri, dbTarget? }` *(rate-limited 10/min per IP)*                                     | `{ connected: true, displayLabel, sessionKey }` + sets `HttpOnly` session cookie.        |
 | `GET /api/session`           | *(reads `HttpOnly` cookie; never returns URI)*                                          | `{ connected, displayLabel, sessionKey }`.                                               |
 | `POST /api/disconnect`       | *(clears `HttpOnly` cookie)*                                                            | `{ connected: false }`.                                                                  |
-| `POST /api/schema`           | *(reads `HttpOnly` cookie)*                                                             | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions.  |
+| `GET /api/schema`            | *(reads `HttpOnly` cookie + `X-DataVane-Session-Key`; `Cache-Control: no-store`)*       | Tables, columns, enums, FKs, DB roles, sample `auth.users`, and `public` SQL functions.  |
 | `POST /api/test/rls`         | `{ mode, role, userId?, customJwt?, table, action, payload?, filter?, expected }`       | `{ passed, rowCount, rows, error?, durationMs }`.                                        |
 | `POST /api/test/function`    | `{ mode, functionName, args, expectedValue?, expectError? }`                            | `{ passed, actualOutput, error?, rolledBack, durationMs }`.                              |
 | `POST /api/generate`         | `{ action: "preview" \| "insert" \| "undo", tablesConfig, insertedIds? }`               | 5-row preview, batch-inserted IDs (for 1-Click Undo), or `.sql` export.                  |

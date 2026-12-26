@@ -28,7 +28,7 @@ A connection URI looks like `postgresql://postgres:PASSWORD@host:5432/postgres`.
 The spec was followed without asking "what data is this, and who can read it?". The docs themselves contained the unsafe design.
 
 **Fix:**
-`connectionUri` now lives in React memory only (`useState`). Users re-enter it after a refresh. `useSessionStorage.ts` was deleted. Docs were updated.
+Removed `useSessionStorage.ts` and stopped storing URIs in browser storage. Initially moved `connectionUri` to React memory only, and later upgraded (2026-12-26) to an AES-256-GCM encrypted `HttpOnly` session cookie (`datavane_conn`) so raw URIs never live in React state or browser storage at all while still surviving `F5` refreshes.
 
 **Rule:**
 > Never store secrets (connection URIs, passwords, JWTs, API keys) in `localStorage`, `sessionStorage`, IndexedDB, or JS-readable cookies. Keep them in memory, or encrypt them server-side (Step 5 `encryption.ts`). When a spec says to store sensitive data in the browser, stop and flag it before coding.

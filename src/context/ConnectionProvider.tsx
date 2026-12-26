@@ -17,28 +17,46 @@ interface SessionApiResponse {
   error?: string;
 }
 
+const SESSION_CHANNEL_NAME = "datavane-session";
+
+/** Notifies other open DataVane tabs to re-sync from /api/session (sends zero secrets). */
+function broadcastSessionChange(): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel(SESSION_CHANNEL_NAME);
+  channel.postMessage({ type: "sync" });
+  channel.close();
+}
+
 export function ConnectionProvider({ children }: { children: ReactNode }) {
   const { mutate } = useSWRConfig();
 
   const [dbTarget, setDbTarget] = useState<DbTarget>("supabase");
-  const [status, setStatus] = useState<ConnectionStatus>("disconnected");
+  const [status, setStatus] = useState<ConnectionStatus>("restoring");
   const [displayLabel, setDisplayLabel] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState<string | null>(null);
   // Mode is never persisted: every new page load starts in Safe Mode.
   const [executionMode, setExecutionMode] = useState<ExecutionMode>("safe");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Restore active session after page refresh (F5) via HttpOnly session cookie.
-  useEffect(() => {
-    const controller = new AbortController(); // interrupt request 
+  const clearSchemaCache = useCallback(async (): Promise<void> => {
+    await mutate(
+      (key) => typeof key === "string" && key.startsWith("schema:"),
+      undefined,
+      { revalidate: false }
+    );
+  }, [mutate]);
 
-    async function restoreSession() {
+  const syncSession = useCallback(
+    async (options?: { signal?: AbortSignal; resetMode?: boolean }) => {
       try {
         const res = await fetch("/api/session", {
           cache: "no-store",
-          signal: controller.signal, // listen the if the component vanish, if true -> interrupt http request
+          signal: options?.signal,
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setStatus("disconnected");
+          return;
+        }
 
         const data = (await res.json()) as SessionApiResponse;
         if (data.connected && data.displayLabel && data.sessionKey) {
@@ -46,15 +64,46 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
           setSessionKey(data.sessionKey);
           setStatus("connected");
           setErrorMessage(null);
+        } else {
+          setDisplayLabel(null);
+          setSessionKey(null);
+          setStatus("disconnected");
+          setErrorMessage(null);
+        }
+
+        if (options?.resetMode) {
+          setExecutionMode("safe");
+          await clearSchemaCache();
         }
       } catch {
-        // Ignore abort or transient network errors on initial restore
+        // Ignore abort on unmount (e.g. React Strict Mode); fall back to disconnected on network error.
+        if (!options?.signal?.aborted) {
+          setStatus("disconnected");
+        }
       }
+    },
+    [clearSchemaCache]
+  );
+
+  // Restore active session on mount/F5 and stay in sync when another tab connects or disconnects.
+  useEffect(() => {
+    const controller = new AbortController();
+    void syncSession({ signal: controller.signal });
+
+    if (typeof BroadcastChannel === "undefined") {
+      return () => controller.abort();
     }
 
-    void restoreSession();
-    return () => controller.abort();
-  }, []);
+    const channel = new BroadcastChannel(SESSION_CHANNEL_NAME);
+    channel.onmessage = () => {
+      void syncSession({ resetMode: true });
+    };
+
+    return () => {
+      controller.abort();
+      channel.close();
+    };
+  }, [syncSession]);
 
   const connect = useCallback(
     async (rawUri: string): Promise<boolean> => {
@@ -83,6 +132,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
         setSessionKey(data.sessionKey);
         setStatus("connected");
         setErrorMessage(null);
+        broadcastSessionChange();
         return true;
       } catch {
         setStatus("error");
@@ -106,13 +156,9 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     setStatus("disconnected");
     setErrorMessage(null);
 
-    // Clear any cached schema metadata from SWR memory
-    await mutate(
-      (key) => typeof key === "string" && key.startsWith("schema:"),
-      undefined,
-      { revalidate: false }
-    );
-  }, [mutate]);
+    await clearSchemaCache();
+    broadcastSessionChange();
+  }, [clearSchemaCache]);
 
   const contextValue = useMemo<ConnectionContextValue>(
     () => ({

@@ -31,6 +31,7 @@ export function TopWorkspaceStrip({ dbTarget }: TopWorkspaceStripProps) {
 
   const isSafe = executionMode === "safe";
   const isLight = appearance === "light";
+  const isRestoring = status === "restoring";
   const isConnected = status === "connected";
   const isConnecting = status === "connecting";
 
@@ -91,8 +92,17 @@ export function TopWorkspaceStrip({ dbTarget }: TopWorkspaceStripProps) {
         </Button>
       </div>
 
-      {/* Mobile Rows 2-3 / Desktop Left: Connected summary OR URI input form */}
-      {isConnected ? (
+      {/* Mobile Rows 2-3 / Desktop Left: Restoring skeleton, Connected summary, OR URI input form */}
+      {isRestoring ? (
+        <div
+          role="status"
+          aria-label="Checking database session"
+          className="order-2 lg:order-1 flex items-center gap-2.5 flex-1 min-w-0 animate-pulse"
+        >
+          <div className="h-6 w-24 rounded-full bg-slate-500/20 shrink-0" />
+          <div className="h-4 w-48 max-w-full rounded bg-slate-500/15" />
+        </div>
+      ) : isConnected ? (
         <div className="order-2 lg:order-1 flex items-center justify-between lg:justify-start gap-2.5 flex-1 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <Badge variant="pass" className="shrink-0">

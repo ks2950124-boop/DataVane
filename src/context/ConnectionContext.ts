@@ -5,6 +5,7 @@ import { type ExecutionMode } from "@/lib/themes";
 import { type DbTarget } from "@/lib/nav/navConfig";
 
 export type ConnectionStatus =
+  | "restoring"
   | "disconnected"
   | "connecting"
   | "connected"

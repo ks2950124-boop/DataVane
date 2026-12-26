@@ -6,12 +6,19 @@ const SESSION_COOKIE_NAME = "datavane_conn";
 const SESSION_COOKIE_PATH = "/api";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours server-side expiration
 
+/** Header sent by frontend DB requests to prevent cross-tab DB mismatch. */
+export const SESSION_KEY_HEADER = "x-datavane-session-key";
+
 export interface ConnectionSession {
   uri: string;
   displayLabel: string;
   sessionKey: string;
   expiresAt: number;
 }
+
+export type SessionCheckResult =
+  | { ok: true; session: ConnectionSession }
+  | { ok: false; status: 401 | 409; error: string };
 
 /** Builds a password-free label (e.g., user@host:port/db) for UI display. */
 export function formatDisplayLabel(rawUri: string): string {
@@ -81,6 +88,35 @@ export async function getConnectionSession(): Promise<ConnectionSession | null> 
   } catch {
     return null;
   }
+}
+
+/**
+ * Verifies the HttpOnly session cookie AND matches the client's X-DataVane-Session-Key header.
+ * Prevents Tab 1 from accidentally querying Tab 2's newly connected database.
+ */
+export async function requireConnectionSession(
+  request: Request
+): Promise<SessionCheckResult> {
+  const session = await getConnectionSession();
+  if (!session) {
+    return {
+      ok: false,
+      status: 401,
+      error: "No active database session. Please connect a database first.",
+    };
+  }
+
+  const clientKey = request.headers.get(SESSION_KEY_HEADER)?.trim();
+  if (!clientKey || clientKey !== session.sessionKey) {
+    return {
+      ok: false,
+      status: 409,
+      error:
+        "Active database connection changed in another tab. Please refresh this page to sync.",
+    };
+  }
+
+  return { ok: true, session };
 }
 
 /** Clears the session cookie from the browser. */

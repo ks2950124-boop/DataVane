@@ -57,8 +57,9 @@
   - [x] Build `POST /api/connect`, `GET /api/session`, and `POST /api/disconnect` (with sliding-window rate limit on `/api/connect`)
   - [x] Remove raw `connectionUri` from `ConnectionContext` & update `TopWorkspaceStrip` / `QuickStartBar` (local `<input>` state via `useTransientUri`: immediate clear on submit, `pagehide` clear, 3-min inactivity clear; keep `dbTarget`, `status`, `displayLabel`, `sessionKey`, `executionMode`, `errorMessage`)
   - [x] Add HTTP security headers (`next.config.ts`), clear `SWR` cache on disconnect, and sync updated docs (`CONNECTION_SECURITY.md`, `SYSTEM_DESIGN.md`, `FRONTEND_AND_CACHE.md`, `.env.example`, `docs/README.md`)
+- [x] Pre-Step-2 Connection & UX Hardening (`restoring` status on `F5`, `X-DataVane-Session-Key` multi-tab mismatch guard, `/api/connect` rate-limit Map pruning + IP header order)
 - [ ] Build server-side SQL Safety Guard (`sql-guard.ts` blocking `DROP`/`TRUNCATE`, `transaction.ts` for `Safe`/`Normal` modes & `finally` cleanup)
-- [ ] Build `POST /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false`, keyed by `sessionKey` & reading URI from `HttpOnly` cookie, plus manual `Refresh Schema` button)
+- [ ] Build `GET /api/schema` + `useSchema.ts` (`SWR` cache with `revalidateOnFocus: false`, keyed by `sessionKey` & reading URI from `HttpOnly` cookie, plus manual `Refresh Schema` button)
 
 ---
 
@@ -90,10 +91,10 @@
 ## Step 5: Login / Register, Quotas, Encrypted Sync & Vercel Deployment
 
 - [ ] Set up DataVane's own Supabase project (`profiles` with `role`/`tier`, `saved_connections`, `test_presets`) per [AUTH_DB_AND_ENV.md](../architecture/AUTH_DB_AND_ENV.md)
-- [ ] Build AES-256-GCM encryption (`encryption.ts`) & Guest quota (`guest-quota.ts` `HttpOnly` signed cookie: 15 runs/24h & max 10 workers)
+- [ ] Build Guest quota (`guest-quota.ts` `HttpOnly` signed cookie: 15 runs/24h & max 10 workers) & production SSRF guard (block loopback/private IPs in `client.ts` when `NODE_ENV === "production"`)
 - [ ] Build `/login` & `/register` pages and `SWR` cloud sync for saved connections & test presets
-- [ ] Deploy MVP to Vercel and verify end-to-end
 - [ ] Optimize `loading.tsx` with route-specific skeletons (and a shared `<Skeleton />` primitive) to match each page's actual layout
+- [ ] Deploy MVP to Vercel and verify end-to-end
 
 ---
 
